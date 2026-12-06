@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+
+# Claude Code: keep the project's own launch config and skill, not downloaded skill repos
+/.claude/*
+!/.claude/launch.json
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/nextjs-react-tsx/
