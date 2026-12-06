@@ -22,8 +22,10 @@ export function supabaseServer() {
  * changes for users listed in `admins`.
  */
 export async function supabaseWithSession() {
-  if (!url || !key) throw new Error("Supabase env vars are missing");
+  // Read the cookies first: during the build this is where rendering stops,
+  // so a build without the env vars doesn't fail here.
   const cookieStore = await cookies();
+  if (!url || !key) throw new Error("Supabase env vars are missing");
   return createServerClient(url, key, {
     cookies: {
       getAll: () => cookieStore.getAll(),
