@@ -1,18 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { servicePath, type Service } from "@/lib/site";
+import { ArrowLink } from "./ArrowLink";
 import { Icon } from "./Icon";
 import { navLink } from "./navStyles";
 
 /**
  * "Diensten" in the main menu: the word links to the services section, the
- * arrow next to it (or hovering) opens a dropdown of the services. Escape, a
+ * arrow next to it (or hovering) opens a full-width panel under the header:
+ * the services on the left, the chosen one's summary in a navy panel and its
+ * photo on the right. Hover or focus chooses a service. Escape, "Sluiten", a
  * click outside or tabbing away closes it.
  */
 export function ServicesMenu({ services }: { services: Service[] }) {
   const [open, setOpen] = useState(false);
+  const [activeId, setActiveId] = useState(services[0]?.id);
   const rootRef = useRef<HTMLLIElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
@@ -43,13 +48,20 @@ export function ServicesMenu({ services }: { services: Service[] }) {
     setOpen(true);
   };
   const hoverClose = () => {
-    closeTimer.current = window.setTimeout(() => setOpen(false), 150);
+    closeTimer.current = window.setTimeout(() => setOpen(false), 250);
+  };
+  const close = (refocus = false) => {
+    setOpen(false);
+    if (refocus) buttonRef.current?.focus();
   };
 
+  const active = services.find((s) => s.id === activeId) ?? services[0];
+
   return (
+    // Not `relative`: the panel is positioned against the (sticky) header, so it spans the full width.
     <li
       ref={rootRef}
-      className="relative flex items-center gap-0.5"
+      className="flex items-center gap-0.5"
       onMouseEnter={hoverOpen}
       onMouseLeave={hoverClose}
       onBlur={(e) => {
@@ -58,7 +70,7 @@ export function ServicesMenu({ services }: { services: Service[] }) {
     >
       <Link
         href="/#diensten"
-        onClick={() => setOpen(false)}
+        onClick={() => close()}
         className={`${navLink} ${open ? "text-gold-text after:scale-x-100" : ""}`}
       >
         Diensten
@@ -79,40 +91,106 @@ export function ServicesMenu({ services }: { services: Service[] }) {
         <Icon name="chevron" className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
 
+      {/* Dims the page under the panel. Not clickable itself: a click falls
+          through to the page, which counts as a click outside and closes. */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-full h-dvh bg-navy-deep/45 transition-opacity duration-300 ${
+          open ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
       {/* invisible (not just transparent) while closed, so its links can't be tabbed to */}
       <div
         id="diensten-menu"
-        className={`absolute left-1/2 top-full z-50 -translate-x-1/2 pt-4 transition duration-200 ease-out ${
-          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
+        className={`absolute inset-x-0 top-full z-50 border-t border-line bg-paper font-normal shadow-card transition-[opacity,translate,visibility] duration-300 ease-out ${
+          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0"
         }`}
       >
-        <ul className="w-80 rounded-lg border border-line bg-paper p-2 shadow-card">
-          {services.map((s, i) => (
-            <li
-              key={s.id}
-              style={{ transitionDelay: open ? `${60 + i * 30}ms` : "0ms" }}
-              className={`transition duration-300 ease-out ${open ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0"}`}
-            >
-              <Link
-                href={servicePath(s.id)}
-                onClick={() => setOpen(false)}
-                className="block rounded-md px-4 py-2.5 text-[15px] text-ink transition-[background-color,color,padding] duration-200 hover:bg-mist hover:pl-5 hover:text-navy"
-              >
-                {s.title}
-              </Link>
-            </li>
-          ))}
-          <li className="mt-1 border-t border-line pt-1">
-            <Link
-              href="/#diensten"
-              onClick={() => setOpen(false)}
-              className="group flex items-center justify-between rounded-md px-4 py-2.5 text-[15px] font-semibold text-navy transition-colors hover:bg-mist"
-            >
+        <div className="grid h-[min(30rem,calc(100dvh-9rem))] grid-cols-[minmax(0,1.2fr)_minmax(0,20rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1.35fr)]">
+          {/* 1. the services; the left padding lines the list up with the page content */}
+          <div className="flex flex-col justify-between overflow-x-hidden overflow-y-auto py-8 pr-6 xl:pr-8 pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
+            <ul>
+              {services.map((s, i) => {
+                const isActive = s.id === active?.id;
+                return (
+                  <li
+                    key={s.id}
+                    style={{ transitionDelay: open ? `${80 + i * 40}ms` : "0ms" }}
+                    className={`transition duration-300 ease-out ${open ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"}`}
+                  >
+                    <Link
+                      href={servicePath(s.id)}
+                      onClick={() => close()}
+                      onMouseEnter={() => setActiveId(s.id)}
+                      onFocus={() => setActiveId(s.id)}
+                      aria-current={isActive ? "true" : undefined}
+                      className={`group flex items-baseline gap-4 border-l-2 hyphens-auto py-3 pl-4 text-[17px] font-semibold transition-[border-color,color,padding] duration-200 ${
+                        isActive ? "border-gold pl-5 text-navy" : "border-transparent text-muted hover:text-navy"
+                      }`}
+                    >
+                      <span className={`text-sm tabular-nums ${isActive ? "text-gold-text" : "text-muted"}`}>
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      {s.title}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <ArrowLink href="/#diensten" className="mt-6 pl-4 text-[15px]">
               Alle diensten
-              <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-          </li>
-        </ul>
+            </ArrowLink>
+          </div>
+
+          {/* 2. summary of the chosen service */}
+          <div className="relative flex flex-col bg-navy-deep p-8 text-white xl:p-10">
+            <button
+              type="button"
+              onClick={() => close(true)}
+              className="absolute right-6 top-5 inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-on-dark-muted transition-colors hover:text-white"
+            >
+              Sluiten
+              <Icon name="close" className="size-4" />
+            </button>
+            {active && (
+              // key: the text slides in again when another service is chosen
+              <div key={active.id} className="enter mt-6 flex flex-1 flex-col">
+                <p className="font-display text-3xl font-bold leading-tight tracking-tight">{active.title}</p>
+                <p className="mt-4 leading-7 text-on-dark-muted">{active.text}</p>
+                {active.points.length > 0 && (
+                  <ul className="mt-5 space-y-2 text-[15px]">
+                    {active.points.slice(0, 3).map((p) => (
+                      <li key={p} className="flex gap-2.5">
+                        <Icon name="check" className="mt-0.5 size-4 shrink-0 text-gold" />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <ArrowLink href={servicePath(active.id)} tone="dark" className="mt-auto pt-6">
+                  Lees meer
+                </ArrowLink>
+              </div>
+            )}
+          </div>
+
+          {/* 3. photo of the chosen service, cross-fading */}
+          <div className="relative overflow-hidden bg-mist">
+            {services.map((s) => (
+              <Image
+                key={s.id}
+                src={s.photo.src}
+                alt=""
+                fill
+                sizes="45vw"
+                className={`object-cover transition-[opacity,scale] duration-700 ease-out ${
+                  s.id === active?.id ? "scale-100 opacity-100" : "scale-[1.06] opacity-0"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </li>
   );

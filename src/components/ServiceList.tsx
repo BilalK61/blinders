@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { stagger } from "@/lib/motion";
-import Link from "next/link";
+import { ArrowLink } from "@/components/ArrowLink";
 import { servicePath, type Service } from "@/lib/site";
 import { Icon } from "./Icon";
 
@@ -15,7 +15,7 @@ import { Icon } from "./Icon";
 export function ServiceList({ services }: { services: Service[] }) {
   const [active, setActive] = useState(services[0]?.id);
 
-  // Links in the service strip point to #<id>: open that service.
+  // A link to /#<id> opens that service.
   useEffect(() => {
     const fromHash = () => {
       const id = window.location.hash.slice(1);
@@ -99,7 +99,7 @@ export function ServiceList({ services }: { services: Service[] }) {
       {/* Sticky panel on desktop */}
       <aside aria-live="polite" data-reveal style={stagger(1)} className="hidden lg:block">
         <div className="sticky top-32">
-          <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-mist shadow-card">
+          <div className="relative aspect-[3/2] overflow-hidden rounded-leaf bg-mist shadow-card">
             {services.map((s) => (
               <Image
                 key={s.id}
@@ -129,13 +129,7 @@ function Detail({ service: s }: { service: Service }) {
     <>
       <p className="mt-4 max-w-xl leading-7 text-ink">{s.text}</p>
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Link
-          href={servicePath(s.id)}
-          className="group inline-flex items-center gap-2 rounded-md border border-line px-4 py-2.5 text-[15px] font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
-        >
-          Meer over {s.title.toLowerCase()}
-          <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-        </Link>
+        <ArrowLink href={servicePath(s.id)}>Meer over {s.title.toLowerCase()}</ArrowLink>
         <a href="#contact" className="text-[15px] font-semibold text-navy underline underline-offset-4 hover:text-gold-text">
           Vraag een offerte aan
         </a>

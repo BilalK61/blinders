@@ -23,7 +23,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="nl" className={`${archivo.variable} ${jakarta.variable} antialiased`}>
+    <html
+      lang="nl"
+      // RevealObserver adds .reveal-ready to <html> on the client.
+      suppressHydrationWarning
+      className={`${archivo.variable} ${jakarta.variable} antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

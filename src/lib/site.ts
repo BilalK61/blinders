@@ -12,7 +12,7 @@ export const company = {
  * Public address of the site, used for canonical URLs, the sitemap and share
  * previews. Set NEXT_PUBLIC_SITE_URL in Vercel to the real domain.
  */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://blinders.nl").replace(/\/$/, "");
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://blindersschoonmaakdienstenbv.nl").replace(/\/$/, "");
 
 /** Contact details. `null` renders as a visible [PLACEHOLDER] on the site. */
 export type Contact = {
@@ -26,7 +26,7 @@ export type Contact = {
 
 export const defaultContact: Contact = {
   phone: "+31 1 23456789",
-  email: "info@blinders.nl",
+  email: "info@blindersschoonmaakdienstenbv.nl",
   address: "Eindhoven",
   region: "Eindhoven",
   kvk: "6161",
@@ -116,6 +116,39 @@ export const nav = [
   { href: "/#diensten", label: "Diensten" },
   { href: "/#werkwijze", label: "Werkwijze" },
   { href: "/#contact", label: "Contact" },
+];
+
+/**
+ * Who Blinders works for, shown as photo cards on the homepage. The photos
+ * are the service photos for now; replace them when there are real ones.
+ */
+export type Sector = { title: string; photo: Photo };
+
+export const sectors: Sector[] = [
+  {
+    title: "Kantoren",
+    photo: { src: "/photos/algemeen.jpg", alt: "Handen in handschoenen reinigen een bureau" },
+  },
+  {
+    title: "Bouw en renovatie",
+    photo: { src: "/photos/bouw.jpg", alt: "Ruimte tijdens een renovatie met bouwpuin en stempels" },
+  },
+  {
+    title: "Winkels en horeca",
+    photo: { src: "/photos/glas.jpg", alt: "Glazenwasser reinigt een winkelruit met een wisser" },
+  },
+  {
+    title: "VvE's en vastgoed",
+    photo: { src: "/photos/hero.jpg", alt: "Glazenwassers op een hoogwerker reinigen een glazen gevel" },
+  },
+  {
+    title: "Industrie en opslag",
+    photo: { src: "/photos/specialistisch.jpg", alt: "Harde borstel op een betonvloer" },
+  },
+  {
+    title: "Bedrijfsterreinen",
+    photo: { src: "/photos/gevel.jpg", alt: "Medewerker reinigt bestrating met een hogedrukreiniger" },
+  },
 ];
 
 export const steps = [

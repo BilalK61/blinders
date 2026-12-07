@@ -65,6 +65,7 @@ footer) — never as a background fill and never on text.
 ## Shape & depth
 
 - Radius: `sm` 6px (inputs, tags), `md` 12px (buttons, icon tiles), 16px (cards), 24–28px (hero, CTA band, large photos).
+- **Leaf corner** (`rounded-leaf`): top-right `xl` 48px, other corners `sm` 6px. For the form cards, the gold intro panel, sector cards, the service photo and the photo banner. Buttons and inputs keep equal radius.
 - One shadow: `card` = `0 1px 2px rgb(11 20 36 / .06), 0 8px 24px rgb(11 20 36 / .06)`. Flat borders preferred; shadow only on hover or floating elements.
 
 ## Components
@@ -73,10 +74,12 @@ footer) — never as a background fill and never on text.
 - **Button primary:** `primary` bg, white text, 600, radius `md`, `px-6 py-3`. Hover `primary-hover`. For secondary actions on light bands. Focus: 3px `focus` outline with 2px offset. Disabled: 50% opacity, no pointer.
 - **Button secondary:** white bg, `line` border, `ink` text; hover `mist`.
 - **Button on dark:** white bg, `navy-deep` text.
+- **Arrow link** (`ArrowLink`): semibold text + 40px round button with an arrow; on hover the circle moves 4px right and the text underlines. Tones: `light` (navy circle, gold arrow), `dark` (gold circle, on navy/photos), `gold` (navy circle, on the gold panel). For "meer over…" and secondary offerte links; the main "Offerte aanvragen" stays a gold button.
 - **Link:** `primary`, underline on hover, offset 4px.
 - **Input:** white, `line` border, radius `sm`, 48px tall; focus ring like buttons; error border + message in `error`.
 - **Card:** only for forms (callback, quote): white, `line` border, radius `lg`. Content is lists and text, not cards.
-- **Nav:** white, sticky, bottom `line` border, `<Logo>` left (wordmark 40–48px, subtitle 7–8px), phone number + primary CTA right. Mobile: menu button.
+- **Nav:** white, sticky, bottom `line` border, `<Logo>` left (wordmark 40–48px, subtitle 7–8px), gold CTA right. Mobile: menu button.
+- **Diensten mega menu** (`ServicesMenu`, lg+): opens on hover or the chevron as a full-width panel under the header, with the page dimmed behind it (`navy-deep`/45). Three columns: numbered service list (active row: gold left border, `gold-text` number) + "Alle diensten" arrow link; `navy-deep` panel with title, text, up to 3 checked points, "Lees meer" arrow link and "Sluiten"; the service photo cross-fading. Hover or focus picks a service; Escape, Sluiten, click outside or tabbing away closes.
 - **Footer:** `navy-deep` band, `<Logo variant="light">` (wordmark 56px, subtitle 9.5px), white / `on-dark-muted` text.
 
 ## Motion
@@ -105,12 +108,15 @@ content.
 
 1. **Top bar** (`TopBar`, ≥ md): navy-deep, 40px, phone · e-mail · hours left, region right.
 2. **Header**: white, sticky, logo + nav + gold "Offerte aanvragen".
-3. **Hero**: full-width band with a background photo under a navy overlay, no rounding, no glow. Left: factual H1 ("Schoonmaakbedrijf voor kantoren, bouw en gevels"), one sentence naming the services, gold "Offerte aanvragen" (+ phone when set). Right: white "Liever teruggebeld?" card with `CallbackForm`.
-4. **Service strip**: one line of service names linking to their rows. Text only.
-5. **Onze diensten** (`ServiceList`): numbered list, not cards — rows `01`–`05` with the display-font title, split by `line` borders; the chosen row turns `ink`, its number and arrow `gold-text`, with a navy underline. Desktop (lg+): a sticky panel on the right shows the photo (cross-fade), title, description and a quiet "Vraag hiernaar" link; hover or click chooses. Below lg: an accordion, the detail opens under the chosen row. `#<id>` links from the service strip open that service. One sentence underneath about other specialist work.
-6. **Hoe het werkt**: mist band, three steps under a 2px navy top rule, numbered "1." in `gold-text`.
-7. **Offerte aanvragen**: intro, contact details as a label/value list (no icon tiles), review placeholder, `QuoteForm` card.
-8. **Footer**, plus **mobile CTA bar** (< md).
+3. **Hero**: full-width band with a background photo under a navy overlay. Left: H1 = small gold-light uppercase line with the keywords ("Schoonmaakbedrijf voor kantoren, bouw en gevels") + the slogan "Schoon. Strak. Geregeld." in three large lines; gold "Offerte aanvragen" (+ phone). Right: white "Liever teruggebeld?" card (`rounded-leaf`) with `CallbackForm`.
+4. **Intro panel**: gold `rounded-leaf` panel overlapping the bottom of the hero (~64px), ~62% wide on lg, the sentence naming the services and an `ArrowLink` to `#diensten`. Sits at the top of Over ons (`flow-root`).
+5. **Over Blinders**: mist band.
+6. **Voor wie we werken** (`SectorSlider`): navy-deep band, horizontal scroll-snap row of 4:5 photo cards, the photo darkening to navy-deep at the bottom under a one-line title (no icons), a gold progress line and round prev/next buttons.
+7. **Onze diensten** (`ServiceList`): numbered list, not cards — rows `01`–`05` with the display-font title, split by `line` borders; the chosen row turns `ink`, its number and arrow `gold-text`, with a navy underline. Desktop (lg+): a sticky panel on the right shows the photo (cross-fade), title, description and an `ArrowLink` to the service page; hover or click chooses. Below lg: an accordion. `/#<id>` links open that service.
+8. **Photo banner**: `rounded-leaf` photo inside the container with a navy gradient from the left, a large heading, one sentence and an `ArrowLink`.
+9. **Hoe het werkt**: mist band, three steps under a 2px navy top rule, numbered "1." in `gold-text`.
+10. **Offerte aanvragen**: intro, contact details as a label/value list (no icon tiles), `QuoteForm` card.
+11. **Footer**, plus **mobile CTA bar** (< md).
 
 ## Copy rules
 

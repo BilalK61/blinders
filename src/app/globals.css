@@ -24,6 +24,7 @@
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 24px;
+  --radius-xl: 48px;
 
   --shadow-card: 0 1px 2px rgb(11 20 36 / 0.06), 0 8px 24px rgb(11 20 36 / 0.06);
 }
@@ -41,6 +42,12 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* One large corner (top right), the rest small. For photos, panels and the
+ * form cards; see DESIGN.md, Shape. */
+@utility rounded-leaf {
+  border-radius: var(--radius-sm) var(--radius-xl) var(--radius-sm) var(--radius-sm);
 }
 
 .swoosh {
@@ -101,26 +108,20 @@ body {
   animation: settle 2.4s var(--ease-out) both;
 }
 
-/* On scroll: RevealObserver adds .reveal-ready to <html> and .is-visible to
- * each [data-reveal] once it scrolls into view. Without JavaScript nothing is
- * hidden. Stagger with style={{ "--i": n }}. */
+/* On scroll: RevealObserver adds .reveal-ready to <html>, which hides every
+ * [data-reveal] here, and plays a Web Animation on each one as it scrolls into
+ * view (it never changes the element's class or style, so React's hydration
+ * and re-renders are unaffected). Without JavaScript nothing is hidden.
+ * Stagger with style={{ "--i": n }}; data-reveal="draw" grows a line from the
+ * left instead. */
 .reveal-ready [data-reveal] {
   opacity: 0;
   transform: translateY(24px);
-  transition:
-    opacity 0.7s var(--ease-out),
-    transform 0.7s var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 90ms);
 }
 .reveal-ready [data-reveal="draw"] {
   opacity: 1;
   transform: scaleX(0);
   transform-origin: left;
-  transition-duration: 1s;
-}
-.reveal-ready [data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
 }
 
 /* Header: gold reading-progress line and a shadow once the page scrolls.
