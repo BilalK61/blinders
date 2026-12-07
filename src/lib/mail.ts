@@ -1,3 +1,4 @@
+import { renderMail } from "@/lib/mail-template";
 import { company, siteUrl } from "@/lib/site";
 
 /**
@@ -22,11 +23,42 @@ export type AanvraagMail = {
   bericht: string | null;
 };
 
-const escape = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-
 /** Header values must not contain line breaks. */
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
+
+/** Subject, HTML and plain text of the notification; also used by the preview script. */
+export function aanvraagMailContent(a: AanvraagMail, assetBase?: string) {
+  const kind = a.soort === "offerte" ? "Offerte-aanvraag" : "Terugbelverzoek";
+  const rows = (
+    [
+      ["Bedrijf", a.bedrijf],
+      ["Naam", a.naam],
+      ["Telefoon", a.telefoon],
+      ["E-mail", a.email],
+      ["Dienst", a.dienst],
+      ["Bericht", a.bericht],
+    ] as [string, string | null][]
+  ).filter((r): r is [string, string] => Boolean(r[1]));
+
+  const who = a.bedrijf ?? a.naam ?? "onbekend";
+  const subject = oneLine(`${kind}: ${who}${a.dienst ? ` (${a.dienst})` : ""}`);
+  const html = renderMail({
+    preheader: `${who}${a.dienst ? ` · ${a.dienst}` : ""}`,
+    eyebrow: "Nieuwe aanvraag via de website",
+    title: kind,
+    intro: [
+      a.soort === "offerte"
+        ? `${who} vraagt een offerte aan. Beantwoord deze e-mail om direct te reageren.`
+        : `${who} wil teruggebeld worden${a.telefoon ? ` op ${a.telefoon}` : ""}.`,
+    ],
+    rows,
+    button: { label: "Bekijk in het beheer", href: `${siteUrl}/admin` },
+    footer: ["Deze melding is automatisch verstuurd door het formulier op de website."],
+    assetBase,
+  });
+  const text = `${kind} via de website\n\n${rows.map(([l, v]) => `${l}: ${v}`).join("\n")}\n\nAlle aanvragen: ${siteUrl}/admin\n`;
+  return { subject, html, text };
+}
 
 /**
  * Tells Blinders about a new offerte or terugbelverzoek. Never throws: a
@@ -41,37 +73,13 @@ export async function sendAanvraagMail(a: AanvraagMail, fallbackTo: string | nul
     return;
   }
 
-  const kind = a.soort === "offerte" ? "Offerte-aanvraag" : "Terugbelverzoek";
-  const rows: [string, string | null][] = [
-    ["Bedrijf", a.bedrijf],
-    ["Naam", a.naam],
-    ["Telefoon", a.telefoon],
-    ["E-mail", a.email],
-    ["Dienst", a.dienst],
-    ["Bericht", a.bericht],
-  ];
-  const filled = rows.filter((r): r is [string, string] => Boolean(r[1]));
-
-  const html = `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#0b1424;line-height:1.5">
-<h2 style="margin:0 0 16px">${kind} via de website</h2>
-<table cellpadding="6" style="border-collapse:collapse">
-${filled
-  .map(
-    ([label, value]) =>
-      `<tr><td style="color:#4a5668;vertical-align:top;padding-right:16px">${label}</td><td style="white-space:pre-wrap">${escape(value)}</td></tr>`,
-  )
-  .join("\n")}
-</table>
-<p style="margin-top:24px"><a href="${siteUrl}/admin" style="color:#00143c">Alle aanvragen in het beheer</a></p>
-</body></html>`;
-  const text = `${kind} via de website\n\n${filled.map(([l, v]) => `${l}: ${v}`).join("\n")}\n\nAlle aanvragen: ${siteUrl}/admin\n`;
-
+  const { subject, html, text } = aanvraagMailContent(a);
   const body = {
     sender: { name: company.name, email: from },
     to: [{ email: to }],
     // Answering the e-mail goes straight to the customer.
     ...(a.email ? { replyTo: { email: a.email, ...(a.naam ? { name: oneLine(a.naam) } : {}) } } : {}),
-    subject: oneLine(`${kind}: ${a.bedrijf ?? a.naam ?? "onbekend"}${a.dienst ? ` (${a.dienst})` : ""}`),
+    subject,
     htmlContent: html,
     textContent: text,
     tags: ["aanvraag", a.soort],
