@@ -107,9 +107,9 @@ export function ServicesMenu({ services }: { services: Service[] }) {
           open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0"
         }`}
       >
-        <div className="grid h-[min(30rem,calc(100dvh-9rem))] grid-cols-[minmax(0,1.2fr)_minmax(0,20rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1.35fr)]">
+        <div className="grid min-h-[min(30rem,calc(100dvh-9rem))] grid-cols-[minmax(0,1.2fr)_minmax(0,20rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.15fr)_minmax(0,24rem)_minmax(0,1fr)]">
           {/* 1. the services; the left padding lines the list up with the page content */}
-          <div className="flex flex-col justify-between overflow-x-hidden overflow-y-auto py-8 pr-6 xl:pr-8 pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
+          <div className="flex flex-col justify-between py-8 pr-6 xl:pr-8 pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
             <ul>
               {services.map((s, i) => {
                 const isActive = s.id === active?.id;
