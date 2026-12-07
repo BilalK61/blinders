@@ -33,8 +33,14 @@ export type MailLayout = {
   title: string;
   /** Paragraphs under the title (plain text, escaped here). */
   intro?: string[];
+  /** Heading above the rows, e.g. "Uw aanvraag". */
+  rowsTitle?: string;
   /** Label/value rows (plain text, escaped here; line breaks are kept). */
   rows?: [label: string, value: string][];
+  /** Numbered steps with a title and a line of text, e.g. "what happens next". */
+  steps?: { heading: string; items: { title: string; text: string }[] };
+  /** Light box with contact lines; `href` makes a line a link (tel:, mailto:). */
+  contact?: { heading: string; lines: { label: string; value: string; href?: string }[] };
   button?: { label: string; href: string };
   /** Small print in the grey footer (plain text). */
   footer?: string[];
@@ -52,8 +58,42 @@ export function renderMail(m: MailLayout): string {
     )
     .join("");
 
+  const sectionTitle = (t: string) =>
+    `<p style="margin:24px 0 4px;font-family:${font};font-size:13px;line-height:18px;letter-spacing:1px;text-transform:uppercase;font-weight:bold;color:${c.ink}">${escapeHtml(t)}</p>`;
+
+  const steps = m.steps
+    ? `${sectionTitle(m.steps.heading)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:8px 0 8px">
+${m.steps.items
+  .map(
+    (st, i) => `<tr>
+<td valign="top" width="44" style="padding:10px 12px 10px 0"><div style="width:32px;height:32px;line-height:32px;border-radius:16px;background:${c.navyDeep};color:${c.goldLight};text-align:center;font-family:${font};font-size:14px;font-weight:bold">${i + 1}</div></td>
+<td valign="top" style="padding:10px 0;font-family:${font}"><div style="font-size:15px;line-height:20px;font-weight:bold;color:${c.ink}">${escapeHtml(st.title)}</div><div style="margin-top:2px;font-size:14px;line-height:21px;color:${c.muted}">${escapeHtml(st.text)}</div></td>
+</tr>`,
+  )
+  .join("\n")}
+</table>`
+    : "";
+
+  const contact = m.contact
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0;background:${c.mist};border-radius:6px 24px 6px 6px">
+<tr><td style="padding:20px 24px">
+<p style="margin:0 0 10px;font-family:${font};font-size:15px;line-height:20px;font-weight:bold;color:${c.ink}">${escapeHtml(m.contact.heading)}</p>
+${m.contact.lines
+  .map(
+    (l) =>
+      `<p style="margin:0 0 4px;font-family:${font};font-size:14px;line-height:21px;color:${c.muted}">${escapeHtml(l.label)}: ${
+        l.href
+          ? `<a href="${escapeHtml(l.href)}" style="color:${c.navy};font-weight:bold;text-decoration:none">${escapeHtml(l.value)}</a>`
+          : `<span style="color:${c.ink};font-weight:bold">${escapeHtml(l.value)}</span>`
+      }</p>`,
+  )
+  .join("\n")}
+</td></tr></table>`
+    : "";
+
   const rows = m.rows?.length
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:8px 0 8px">
+    ? `${m.rowsTitle ? sectionTitle(m.rowsTitle) : ""}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:8px 0 8px">
 ${m.rows
   .map(
     ([label, value], i) => `<tr>
@@ -104,8 +144,10 @@ ${m.rows
 ${m.eyebrow ? `<p style="margin:0 0 8px;font-family:${font};font-size:12px;line-height:16px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;color:#8a6420">${escapeHtml(m.eyebrow)}</p>` : ""}
 <h1 style="margin:0 0 16px;font-family:${font};font-size:26px;line-height:32px;font-weight:bold;color:${c.ink}">${escapeHtml(m.title)}</h1>
 ${intro}
-${rows}
 ${button}
+${steps}
+${rows}
+${contact}
 </td></tr>
 
 <!-- footer -->
