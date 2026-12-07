@@ -15,8 +15,9 @@ const ul = "mt-4 list-disc space-y-2 pl-6 leading-7 text-ink marker:text-gold-te
 
 /**
  * Privacy statement (AVG/GDPR). Describes only what the site actually does:
- * the two forms store requests in Supabase, no tracking or analytics cookies.
- * Update it when that changes (e.g. e-mail via Brevo, analytics).
+ * the two forms store requests in Supabase and send a notification e-mail via
+ * Brevo; no tracking or analytics cookies.
+ * Update it when that changes (e.g. analytics).
  */
 export default async function PrivacyPage() {
   const { contact } = await getSiteContent();
@@ -32,7 +33,7 @@ export default async function PrivacyPage() {
     <article className="mx-auto max-w-3xl px-5 py-14 sm:px-8 md:py-20">
       <h1 className="enter font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">Privacyverklaring</h1>
       <p style={{ "--i": 1 } as React.CSSProperties} className="enter mt-4 text-muted">
-        Laatst bijgewerkt op 6 december 2026
+        Laatst bijgewerkt op 7 december 2026
       </p>
 
       <p className={p}>
@@ -86,7 +87,8 @@ export default async function PrivacyPage() {
       </p>
       <ul className={ul}>
         <li>Supabase, voor de database waarin aanvragen worden opgeslagen;</li>
-        <li>Vercel, voor het hosten van de website.</li>
+        <li>Vercel, voor het hosten van de website;</li>
+        <li>Brevo, voor de e-mail waarmee wij een melding van uw aanvraag ontvangen.</li>
       </ul>
       <p className={p}>
         Waar gegevens buiten de Europese Unie kunnen worden verwerkt, gebeurt dat op basis van de

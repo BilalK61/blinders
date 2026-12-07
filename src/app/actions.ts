@@ -1,6 +1,7 @@
 "use server";
 
 import { getSiteContent } from "@/lib/content";
+import { sendAanvraagMail } from "@/lib/mail";
 import { otherServiceOptions } from "@/lib/site";
 import { supabaseServer } from "@/lib/supabase";
 
@@ -16,7 +17,8 @@ function text(data: FormData, name: string, max: number): string | null | undefi
 }
 
 /**
- * Stores an offerte or terugbelverzoek in Supabase (table `aanvragen`).
+ * Stores an offerte or terugbelverzoek in Supabase (table `aanvragen`) and
+ * e-mails Blinders about it via Brevo (src/lib/mail.ts).
  * Public endpoint: every field is validated again here, the browser checks are
  * only for the visitor's convenience.
  */
@@ -39,7 +41,7 @@ export async function submitAanvraag(
   if (Object.values(fields).some((v) => v === undefined)) return { ok: false, error: "invalid" };
   const row = { soort, ...(fields as Record<keyof typeof fields, string | null>) };
 
-  const { services } = await getSiteContent();
+  const { services, contact } = await getSiteContent();
   const allowedServices = new Set([...services.map((s) => s.title), ...otherServiceOptions]);
   const valid =
     (soort === "offerte" || soort === "terugbellen") &&
@@ -63,5 +65,8 @@ export async function submitAanvraag(
     console.error("submitAanvraag: insert failed", error.code, error.message);
     return { ok: false, error: "failed" };
   }
+
+  // Stored first, so a failed e-mail never loses the request.
+  await sendAanvraagMail(row, contact.email);
   return { ok: true };
 }
