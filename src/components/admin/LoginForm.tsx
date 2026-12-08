@@ -2,7 +2,7 @@
 
 import { signIn } from "@/app/admin/actions";
 import { useFormAction } from "./useFormAction";
-import { button, input, label } from "./ui";
+import { alertError, button, input, label } from "./ui";
 
 export function LoginForm() {
   const { state, pending, onSubmit } = useFormAction(signIn);
@@ -28,7 +28,7 @@ export function LoginForm() {
         />
       </div>
       {state?.error && (
-        <p role="alert" className="text-sm text-error">
+        <p role="alert" className={alertError}>
           {state.error}
         </p>
       )}

@@ -1,0 +1,146 @@
+/*
+ * Admin panel (/admin) design tokens, after lms-design-system/DESIGN.md with
+ * the Blinders colours. Imported by globals.css. The public site does not use
+ * these. Colour codes for the admin live only in this file.
+ *
+ * Light: navy is the accent (buttons, links, active items), gold marks
+ *        what needs attention (open requests).
+ * Dark:  gold becomes the accent; greys are navy-tinted.
+ *
+ * Theme and rail state are attributes on <html>, set before paint by the
+ * script in src/app/admin/layout.tsx: data-admin-theme="light|dark",
+ * data-admin-rail="open".
+ */
+
+.admin-ui {
+  /* brand (light) */
+  --a-accent: #00143c;
+  --a-accent-hover: #0d2a66;
+  --a-on-accent: #ffffff;
+  --a-accent-soft: color-mix(in oklab, var(--a-accent) 6%, white);
+  --a-accent-tint: color-mix(in oklab, var(--a-accent) 22%, white);
+  --a-attn: #8a6420;
+  --a-attn-soft: color-mix(in oklab, #c9a04e 12%, white);
+  --a-attn-tint: #f0d296;
+
+  /* neutrals, slightly blue like the brand */
+  --a-ink: #0b1424;
+  --a-muted: #4a5668;
+  --a-bg: #f3f5f9;
+  --a-card: #ffffff;
+  --a-border: #e3e8ef;
+  --a-border-strong: #c4cdd8;
+  --a-track: #e8ecf2;
+
+  /* status */
+  --a-success: #1f7a4d;
+  --a-success-soft: #eaf5ef;
+  --a-danger: #b42318;
+  --a-danger-soft: #fef3f2;
+
+  /* the one dark surface: mobile tab bar */
+  --a-contrast: #000a32;
+  --a-on-contrast: #ffffff;
+  --a-on-contrast-muted: #b7c3d3;
+
+  --a-shadow-sm: 0 0.125rem 0.25rem rgb(11 20 36 / 0.06);
+  --a-shadow: 0 0.5rem 1rem rgb(11 20 36 / 0.12);
+
+  /* rail width follows data-admin-rail */
+  --a-rail-w: 4.5rem;
+  color-scheme: light;
+}
+
+[data-admin-rail="open"] .admin-ui {
+  --a-rail-w: 15rem;
+}
+
+[data-admin-theme="dark"] .admin-ui {
+  --a-accent: #f0d296;
+  --a-accent-hover: #f8e6bf;
+  --a-on-accent: #141b2d;
+  --a-accent-soft: color-mix(in oklab, var(--a-accent) 10%, #141b2d);
+  --a-accent-tint: color-mix(in oklab, var(--a-accent) 25%, #141b2d);
+  --a-attn: #f0d296;
+  --a-attn-soft: color-mix(in oklab, #c9a04e 16%, #141b2d);
+  --a-attn-tint: color-mix(in oklab, #c9a04e 40%, #141b2d);
+
+  --a-ink: #e8ecf2;
+  --a-muted: #a3aec0;
+  --a-bg: #0b1120;
+  --a-card: #141b2d;
+  --a-border: #26304a;
+  --a-border-strong: #3a4664;
+  --a-track: #26304a;
+
+  --a-success: #4cc38a;
+  --a-success-soft: #13301f;
+  --a-danger: #f97066;
+  --a-danger-soft: #3a1a17;
+
+  --a-contrast: #0b1120;
+  --a-on-contrast: #e8ecf2;
+  --a-on-contrast-muted: #a3aec0;
+
+  --a-shadow-sm: 0 0.125rem 0.25rem rgb(0 0 0 / 0.3);
+  --a-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+/* Tailwind names: bg-a-card, text-a-muted, rounded-a, shadow-a-sm, ... */
+@theme inline {
+  --color-a-accent: var(--a-accent);
+  --color-a-accent-hover: var(--a-accent-hover);
+  --color-a-on-accent: var(--a-on-accent);
+  --color-a-accent-soft: var(--a-accent-soft);
+  --color-a-accent-tint: var(--a-accent-tint);
+  --color-a-attn: var(--a-attn);
+  --color-a-attn-soft: var(--a-attn-soft);
+  --color-a-attn-tint: var(--a-attn-tint);
+  --color-a-ink: var(--a-ink);
+  --color-a-muted: var(--a-muted);
+  --color-a-bg: var(--a-bg);
+  --color-a-card: var(--a-card);
+  --color-a-border: var(--a-border);
+  --color-a-border-strong: var(--a-border-strong);
+  --color-a-track: var(--a-track);
+  --color-a-success: var(--a-success);
+  --color-a-success-soft: var(--a-success-soft);
+  --color-a-danger: var(--a-danger);
+  --color-a-danger-soft: var(--a-danger-soft);
+  --color-a-contrast: var(--a-contrast);
+  --color-a-on-contrast: var(--a-on-contrast);
+  --color-a-on-contrast-muted: var(--a-on-contrast-muted);
+  --shadow-a-sm: var(--a-shadow-sm);
+  --shadow-a: var(--a-shadow);
+  --radius-a: 0.875rem; /* buttons, inputs, menus, badges, alerts */
+  --radius-a-card: 1.25rem; /* cards, stat boxes */
+  --ease-a-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-a-std: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* `rail-open:` and `adark:` variants for the few things CSS vars can't do
+   (labels, logo swap). */
+@custom-variant rail-open (&:where([data-admin-rail="open"] *));
+@custom-variant adark (&:where([data-admin-theme="dark"] *));
+
+.admin-ui :focus-visible {
+  outline: 2px solid var(--a-accent);
+  outline-offset: 2px;
+}
+.admin-ui :is(input, textarea, select):focus-visible {
+  outline: 1px solid var(--a-accent);
+  outline-offset: 0;
+}
+
+/* Page blocks rise in, siblings 50ms apart (style={{ "--i": n }}). */
+@keyframes a-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+.a-rise {
+  animation: a-rise 0.5s var(--ease-a-out) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 50ms);
+}

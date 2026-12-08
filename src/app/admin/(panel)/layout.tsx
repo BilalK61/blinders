@@ -1,32 +1,19 @@
 import { Suspense } from "react";
-import { AdminNav, AdminNavList } from "@/components/admin/AdminNav";
-import { Logo } from "@/components/Logo";
-import { signOut } from "../actions";
+import { AdminRail, AdminRailView, AdminTabBar, AdminTabBarView } from "@/components/admin/AdminNav";
 
+/** App shell: icon rail on the left (md+), tab bar at the bottom on phones. */
 export default function PanelLayout({ children }: LayoutProps<"/admin">) {
   return (
     <>
-      <header className="border-b border-line bg-paper">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4 sm:px-8">
-          <Logo className="h-8" textClassName="text-[6px]" />
-          <Suspense fallback={<AdminNavList pathname={null} />}>
-            <AdminNav />
-          </Suspense>
-          <div className="ml-auto flex items-center gap-5 text-sm">
-            <a href="/" target="_blank" className="font-semibold text-navy hover:text-gold-text">
-              Website bekijken
-            </a>
-            <form action={signOut}>
-              <button type="submit" className="font-semibold text-muted hover:text-ink">
-                Uitloggen
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:px-8">
-        <Suspense fallback={<p className="text-muted">Laden…</p>}>{children}</Suspense>
+      <Suspense fallback={<AdminRailView pathname={null} />}>
+        <AdminRail />
+      </Suspense>
+      <main className="flex-1 px-4 pt-5 pb-24 transition-[padding] duration-250 ease-a-std sm:px-6 md:pb-10 md:pl-[calc(var(--a-rail-w)+1.5rem)]">
+        <Suspense fallback={<p className="text-a-muted">Laden…</p>}>{children}</Suspense>
       </main>
+      <Suspense fallback={<AdminTabBarView pathname={null} />}>
+        <AdminTabBar />
+      </Suspense>
     </>
   );
 }

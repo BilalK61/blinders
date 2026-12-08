@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./admin-tokens.css";
 
 /* Design tokens — see DESIGN.md. Use these names, never raw hex. */
 @theme {

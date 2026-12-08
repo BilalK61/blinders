@@ -1,60 +1,96 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { ServiceRowActions } from "@/components/admin/ServiceRowActions";
-import { button, card } from "@/components/admin/ui";
+import { alertError, button, card, td, th, tr } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin";
 import type { DienstRow } from "@/lib/content";
+import { servicePath } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Diensten" };
 
 export default async function ServicesPage() {
   const { supabase } = await requireAdmin();
   const { data, error } = await supabase.from("diensten").select("*").order("volgorde").order("titel");
-  if (error) return <p className="text-error">De diensten konden niet worden geladen. Vernieuw de pagina.</p>;
+  if (error) return <p className={alertError}>De diensten konden niet worden geladen. Vernieuw de pagina.</p>;
   const rows = data as DienstRow[];
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Diensten</h1>
-          <p className="mt-2 text-muted">In deze volgorde staan ze op de website en in de formulieren.</p>
-        </div>
-        <Link href="/admin/diensten/nieuw" className={button}>
-          Nieuwe dienst
-        </Link>
-      </div>
+      <PageHeader
+        title="Diensten"
+        description="In deze volgorde staan ze op de website, in het menu en in de formulieren."
+        actions={
+          <Link href="/admin/diensten/nieuw" className={button}>
+            <Icon name="plus" className="size-4" />
+            Nieuwe dienst
+          </Link>
+        }
+      />
 
-      {rows.length ? (
-        <ol className={`${card} mt-8 divide-y divide-line`}>
-          {rows.map((d, i) => (
-            <li key={d.id} className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap sm:p-5">
-              <span className="w-6 text-sm font-semibold tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
-              <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-sm bg-mist">
-                <Image src={d.foto_url} alt="" fill sizes="80px" className="object-cover" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <Link
-                  href={`/admin/diensten/${d.id}`}
-                  className="font-display text-lg font-bold hover:text-gold-text hover:underline hover:underline-offset-4"
-                >
-                  {d.titel}
-                </Link>
-                {!d.zichtbaar && (
-                  <span className="ml-3 rounded-full bg-mist px-2.5 py-0.5 text-xs font-semibold text-muted">
-                    Verborgen
-                  </span>
-                )}
-                <p className="truncate text-sm text-muted">{d.tekst}</p>
-              </div>
-              <ServiceRowActions id={d.id} title={d.titel} visible={d.zichtbaar} first={i === 0} last={i === rows.length - 1} />
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className={`${card} mt-8 p-6 text-muted`}>Er zijn nog geen diensten.</p>
-      )}
+      <section style={{ "--i": 1 } as React.CSSProperties} className={`a-rise ${card} overflow-hidden`} aria-label="Alle diensten">
+        {rows.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[44rem] border-collapse">
+              <thead>
+                <tr>
+                  <th scope="col" className={`${th} w-12`}>#</th>
+                  <th scope="col" className={th}>Dienst</th>
+                  <th scope="col" className={th}>Status</th>
+                  <th scope="col" className={`${th} text-right`}>
+                    <span className="sr-only">Acties</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((d, i) => (
+                  <tr key={d.id} className={tr}>
+                    <td className={`${td} pt-5 tabular-nums text-a-muted`}>{String(i + 1).padStart(2, "0")}</td>
+                    <td className={td}>
+                      <div className="flex items-center gap-3.5">
+                        <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-[0.625rem] bg-a-bg">
+                          <Image src={d.foto_url} alt="" fill sizes="64px" className="object-cover" />
+                        </div>
+                        <div className="min-w-0">
+                          <Link
+                            href={`/admin/diensten/${d.id}`}
+                            className="font-semibold text-a-ink transition-colors hover:text-a-accent"
+                          >
+                            {d.titel}
+                          </Link>
+                          <p className="truncate text-a-muted">{servicePath(d.id)}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className={`${td} pt-5 whitespace-nowrap`}>
+                      <span className="inline-flex items-center gap-2 text-a-ink">
+                        <span
+                          aria-hidden="true"
+                          className={`size-2 rounded-full ${d.zichtbaar ? "bg-a-success" : "bg-a-border-strong"}`}
+                        />
+                        {d.zichtbaar ? "Zichtbaar" : "Verborgen"}
+                      </span>
+                    </td>
+                    <td className={`${td} text-right`}>
+                      <ServiceRowActions
+                        id={d.id}
+                        title={d.titel}
+                        visible={d.zichtbaar}
+                        first={i === 0}
+                        last={i === rows.length - 1}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="px-5 py-8 text-sm text-a-muted">Er zijn nog geen diensten.</p>
+        )}
+      </section>
     </>
   );
 }

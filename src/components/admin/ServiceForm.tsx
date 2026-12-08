@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { deleteService, saveService } from "@/app/admin/actions";
 import type { DienstRow } from "@/lib/content";
 import { supabaseBrowser } from "@/lib/supabase-browser";
-import { button, buttonDanger, buttonQuiet, card, input, label } from "./ui";
+import { alertError, alertSuccess, button, buttonDanger, buttonQuiet, card, cardTitle, hint, input, label } from "./ui";
 import { useFormAction } from "./useFormAction";
 
 /** Photos that come with the site, in public/photos. */
@@ -48,11 +48,18 @@ export function ServiceForm({ service }: { service?: DienstRow }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className={`${card} mt-8 grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_20rem]`}>
+    <form onSubmit={onSubmit} className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <input type="hidden" name="id" value={service?.id ?? ""} />
       <input type="hidden" name="foto_url" value={photo} />
 
-      <div className="space-y-5">
+      <section
+        style={{ "--i": 1 } as React.CSSProperties}
+        className={`a-rise ${card} space-y-5 p-5 sm:p-6`}
+        aria-labelledby="inhoud-title"
+      >
+        <h2 id="inhoud-title" className={cardTitle}>
+          Inhoud
+        </h2>
         <div>
           <label htmlFor="titel" className={label}>
             Titel
@@ -75,7 +82,7 @@ export function ServiceForm({ service }: { service?: DienstRow }) {
         </div>
         <div>
           <label htmlFor="onderdelen" className={label}>
-            Onderdelen <span className="font-normal text-muted">(optioneel, één per regel)</span>
+            Onderdelen <span className="font-normal text-a-muted">(optioneel, één per regel)</span>
           </label>
           <textarea
             id="onderdelen"
@@ -87,13 +94,13 @@ export function ServiceForm({ service }: { service?: DienstRow }) {
             aria-describedby="onderdelen-hint"
             className={`${input} h-auto py-2.5`}
           />
-          <p id="onderdelen-hint" className="mt-1.5 text-sm text-muted">
+          <p id="onderdelen-hint" className={hint}>
             Staan als lijst onder &ldquo;Wat we doen&rdquo; op de pagina van deze dienst.
           </p>
         </div>
         <div>
           <label htmlFor="beschrijving" className={label}>
-            Uitgebreide beschrijving <span className="font-normal text-muted">(optioneel)</span>
+            Uitgebreide beschrijving <span className="font-normal text-a-muted">(optioneel)</span>
           </label>
           <textarea
             id="beschrijving"
@@ -104,7 +111,7 @@ export function ServiceForm({ service }: { service?: DienstRow }) {
             aria-describedby="beschrijving-hint"
             className={`${input} h-auto py-2.5`}
           />
-          <p id="beschrijving-hint" className="mt-1.5 text-sm text-muted">
+          <p id="beschrijving-hint" className={hint}>
             Alleen op de pagina van deze dienst. Laat een lege regel tussen alinea&rsquo;s.
           </p>
         </div>
@@ -121,24 +128,30 @@ export function ServiceForm({ service }: { service?: DienstRow }) {
             aria-describedby="foto_alt-hint"
             className={input}
           />
-          <p id="foto_alt-hint" className="mt-1.5 text-sm text-muted">
+          <p id="foto_alt-hint" className={hint}>
             Voor bezoekers die de foto niet kunnen zien, en voor Google.
           </p>
         </div>
-        <label className="flex items-center gap-3 text-[15px]">
+        <label className="flex min-h-11 items-center gap-3 text-[15px] text-a-ink">
           <input
             type="checkbox"
             name="zichtbaar"
             defaultChecked={service?.zichtbaar ?? true}
-            className="size-4 accent-navy"
+            className="size-5 accent-(--a-accent)"
           />
           Tonen op de website
         </label>
-      </div>
+      </section>
 
-      <fieldset>
-        <legend className={label}>Foto</legend>
-        <div className="relative mt-1.5 aspect-[3/2] overflow-hidden rounded-md bg-mist">
+      <fieldset
+        style={{ "--i": 2 } as React.CSSProperties}
+        className={`a-rise ${card} p-5 sm:p-6`}
+      >
+        <legend className="sr-only">Foto</legend>
+        <p aria-hidden="true" className={cardTitle}>
+          Foto
+        </p>
+        <div className="relative mt-4 aspect-[3/2] overflow-hidden rounded-a bg-a-bg">
           <Image src={photo} alt="" fill sizes="320px" className="object-cover" />
         </div>
         <label className={`${buttonQuiet} mt-3 w-full cursor-pointer`}>
@@ -156,11 +169,11 @@ export function ServiceForm({ service }: { service?: DienstRow }) {
           />
         </label>
         {uploadError && (
-          <p role="alert" className="mt-2 text-sm text-error">
+          <p role="alert" className={`${alertError} mt-3`}>
             {uploadError}
           </p>
         )}
-        <label htmlFor="standaardfoto" className="mt-4 block text-sm text-muted">
+        <label htmlFor="standaardfoto" className={`${label} mt-5 block`}>
           Of kies een standaardfoto
         </label>
         <select
@@ -178,14 +191,17 @@ export function ServiceForm({ service }: { service?: DienstRow }) {
         </select>
       </fieldset>
 
-      <div className="flex flex-wrap items-center gap-4 lg:col-span-2">
+      <div
+        style={{ "--i": 3 } as React.CSSProperties}
+        className={`a-rise ${card} flex flex-wrap items-center gap-4 p-4 sm:px-6 lg:col-span-2`}
+      >
         <button type="submit" disabled={pending || uploading} className={button}>
           {pending ? "Bezig met opslaan…" : service ? "Opslaan" : "Dienst toevoegen"}
         </button>
-        <p role="status" className="text-sm">
-          {state?.ok && <span className="font-semibold text-navy">Opgeslagen. De website is bijgewerkt.</span>}
-          {state?.error && <span className="text-error">{state.error}</span>}
-        </p>
+        <div role="status">
+          {state?.ok && <p className={alertSuccess}>Opgeslagen. De website is bijgewerkt.</p>}
+          {state?.error && <p className={alertError}>{state.error}</p>}
+        </div>
         {service && (
           <button
             type="button"

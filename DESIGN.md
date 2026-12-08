@@ -144,3 +144,10 @@ the site: the Unsplash License does not require one (owner's choice).
 Replace them with Blinders' own photos as soon as there are any: overwrite the
 file in `public/photos/` with the same name, or change `src`. Pick photos of
 real work; avoid images that look AI-generated or staged.
+
+## Admin panel (/admin)
+The admin follows the LMS design rules in `lms-design-system/DESIGN.md`, recoloured to Blinders. Tokens live in `src/app/admin-tokens.css` (scoped to `.admin-ui`), shared classes in `src/components/admin/ui.ts`.
+- **Color:** accent navy `#00143c` in light, gold `#f0d296` in dark; gold tint only for things that need attention (open requests). Neutral bg `#f3f5f9`, cards white with a 1px border.
+- **Theme:** light/dark chosen in the rail or tab bar, stored in localStorage `admin-theme`, falling back to the device setting.
+- **Layout:** icon rail on desktop (4.5rem, opens to 15rem via the logo, stored in `admin-rail`); bottom tab bar on phones. Every page starts with `PageHeader`.
+- **Shape:** controls 14px radius, cards 20px; borders instead of shadows; tabs underline with a 3px accent bar.

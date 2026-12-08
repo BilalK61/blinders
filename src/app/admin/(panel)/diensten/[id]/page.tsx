@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { ServiceForm } from "@/components/admin/ServiceForm";
+import { link } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin";
 import type { DienstRow } from "@/lib/content";
 import { servicePath } from "@/lib/site";
@@ -17,17 +18,19 @@ export default async function EditServicePage({ params }: PageProps<"/admin/dien
 
   return (
     <>
-      <Link href="/admin/diensten" className="text-sm font-semibold text-navy hover:text-gold-text">
-        ← Alle diensten
-      </Link>
-      <h1 className="mt-3 font-display text-3xl font-bold tracking-tight">{service.titel}</h1>
-      <p className="mt-2 text-sm text-muted">
-        Pagina:{" "}
-        <a href={servicePath(service.id)} target="_blank" className="font-semibold text-navy underline underline-offset-4">
-          {servicePath(service.id)}
-        </a>{" "}
-        (het adres verandert niet als u de titel aanpast)
-      </p>
+      <PageHeader
+        back={{ href: "/admin/diensten", label: "Alle diensten" }}
+        title={service.titel}
+        description={
+          <>
+            Pagina:{" "}
+            <a href={servicePath(service.id)} target="_blank" className={link}>
+              {servicePath(service.id)}
+            </a>{" "}
+            (het adres verandert niet als u de titel aanpast)
+          </>
+        }
+      />
       <ServiceForm key={service.id} service={service} />
     </>
   );

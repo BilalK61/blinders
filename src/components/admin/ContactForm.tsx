@@ -3,7 +3,7 @@
 import { saveContact } from "@/app/admin/actions";
 import type { Contact } from "@/lib/site";
 import { useFormAction } from "./useFormAction";
-import { button, card, input, label } from "./ui";
+import { alertError, alertSuccess, button, card, cardTitle, input, label } from "./ui";
 
 const fields: { name: string; key: keyof Contact; label: string; hint?: string; type?: string; max: number }[] = [
   { name: "telefoon", key: "phone", label: "Telefoon", type: "tel", max: 40 },
@@ -17,7 +17,12 @@ const fields: { name: string; key: keyof Contact; label: string; hint?: string; 
 export function ContactForm({ contact }: { contact: Contact }) {
   const { state, pending, onSubmit } = useFormAction(saveContact);
   return (
-    <form onSubmit={onSubmit} className={`${card} mt-8 grid gap-5 p-6 sm:grid-cols-2 sm:p-8`}>
+    <form
+      onSubmit={onSubmit}
+      style={{ "--i": 1 } as React.CSSProperties}
+      className={`a-rise ${card} grid max-w-4xl gap-5 p-5 sm:grid-cols-2 sm:p-6`}
+    >
+      <h2 className={`${cardTitle} sm:col-span-2`}>Bedrijfsgegevens</h2>
       {fields.map((f) => (
         <div key={f.name}>
           <label htmlFor={f.name} className={label}>
@@ -38,10 +43,10 @@ export function ContactForm({ contact }: { contact: Contact }) {
         <button type="submit" disabled={pending} className={button}>
           {pending ? "Bezig met opslaan…" : "Opslaan"}
         </button>
-        <p role="status" className="text-sm">
-          {state?.ok && <span className="font-semibold text-navy">Opgeslagen. De website is bijgewerkt.</span>}
-          {state?.error && <span className="text-error">{state.error}</span>}
-        </p>
+        <div role="status">
+          {state?.ok && <p className={alertSuccess}>Opgeslagen. De website is bijgewerkt.</p>}
+          {state?.error && <p className={alertError}>{state.error}</p>}
+        </div>
       </div>
     </form>
   );

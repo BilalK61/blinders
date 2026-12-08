@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { supabaseWithSession } from "./supabase";
 
 /**
@@ -7,6 +8,9 @@ import { supabaseWithSession } from "./supabase";
  * admin Server Action: the proxy only redirects, it doesn't protect data.
  */
 export async function requireAdmin() {
+  // Admin pages are per user and never prerendered. Without this, Next's
+  // prerender check trips over the Date.now() calls inside Supabase auth.
+  await connection();
   const supabase = await supabaseWithSession();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) redirect("/admin/login");

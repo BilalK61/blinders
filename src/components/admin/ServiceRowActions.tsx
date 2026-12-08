@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import { moveService, setServiceVisible } from "@/app/admin/actions";
-import { buttonQuiet } from "./ui";
+import { Icon } from "@/components/Icon";
+import { buttonSmall, iconButton } from "./ui";
 
 export function ServiceRowActions({
   id,
@@ -20,34 +21,36 @@ export function ServiceRowActions({
 }) {
   const [pending, start] = useTransition();
   return (
-    <div className="flex shrink-0 flex-wrap gap-2">
+    <div className="inline-flex items-center gap-2">
       <button
         type="button"
         disabled={pending || first}
         onClick={() => start(() => moveService(id, "up"))}
         aria-label={`${title} omhoog`}
-        className={`${buttonQuiet} px-3`}
+        title="Omhoog"
+        className={iconButton}
       >
-        ↑
+        <Icon name="chevron" className="size-4 rotate-180" />
       </button>
       <button
         type="button"
         disabled={pending || last}
         onClick={() => start(() => moveService(id, "down"))}
         aria-label={`${title} omlaag`}
-        className={`${buttonQuiet} px-3`}
+        title="Omlaag"
+        className={iconButton}
       >
-        ↓
+        <Icon name="chevron" className="size-4" />
       </button>
       <button
         type="button"
         disabled={pending}
         onClick={() => start(() => setServiceVisible(id, !visible))}
-        className={buttonQuiet}
+        className={buttonSmall}
       >
         {visible ? "Verbergen" : "Tonen"}
       </button>
-      <Link href={`/admin/diensten/${id}`} className={buttonQuiet}>
+      <Link href={`/admin/diensten/${id}`} className={buttonSmall}>
         Bewerken
       </Link>
     </div>
