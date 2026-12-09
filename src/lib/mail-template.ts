@@ -46,6 +46,8 @@ export type MailLayout = {
   footer?: string[];
   /** Where images are loaded from; defaults to the live site. */
   assetBase?: string;
+  /** Language of the text, for the html element. Defaults to Dutch. */
+  lang?: "nl" | "en";
 };
 
 export function renderMail(m: MailLayout): string {
@@ -118,7 +120,7 @@ ${m.rows
     .join("");
 
   return `<!doctype html>
-<html lang="nl" xmlns:v="urn:schemas-microsoft-com:vml">
+<html lang="${m.lang ?? "nl"}" xmlns:v="urn:schemas-microsoft-com:vml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

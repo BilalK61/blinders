@@ -20,8 +20,14 @@ const offerte: AanvraagMail = {
   naam: "Sanne de Vries",
   email: "sanne@voorbeeld.nl",
   telefoon: "06 12345678",
-  dienst: "Glasbewassing",
-  bericht: "Wij zoeken iemand voor de ramen van ons kantoor, twee verdiepingen.\nElke vier weken, liefst op vrijdag.",
+  dienst: "Schoonmaak",
+  bericht: "Kantoorvloeren, keuken en sanitair op twee verdiepingen.\nLiefst na 18.00 uur.",
+  werkadres: "Voorbeeldstraat 12, 5211 AB 's-Hertogenbosch",
+  oppervlakte: 450,
+  gewenste_datum: "2027-01-11",
+  frequentie: "Meerdere keren per week",
+  opmerkingen: "Sleutel ophalen bij de receptie.",
+  fotos: 3,
 };
 const terugbellen: AanvraagMail = {
   soort: "terugbellen",
@@ -29,7 +35,7 @@ const terugbellen: AanvraagMail = {
   naam: "Mark Jansen",
   email: "mark@voorbeeld.nl",
   telefoon: "06 87654321",
-  dienst: "Bouw- en opleveringsschoonmaak",
+  dienst: "Specialistische reiniging",
   bericht: null,
 };
 // As set in /admin/gegevens (the phone number is still the placeholder).
@@ -39,14 +45,19 @@ const contact: Contact = {
   address: "Lagemorgenlaan 106, 5223 HZ 's-Hertogenbosch",
   region: "Den Bosch en omgeving",
   kvk: "42089206",
-  hours: "Vanaf 09.00 tot 17.00 uur",
+  hours: null,
+  whatsapp: null,
 };
 
 // To Blinders
 save("melding-offerte.html", aanvraagMailContent(offerte, assetBase).html);
 save("melding-terugbellen.html", aanvraagMailContent(terugbellen, assetBase).html);
 // To the customer
-save("bevestiging-offerte.html", bevestigingMailContent(offerte, contact, assetBase).html);
-save("bevestiging-terugbellen.html", bevestigingMailContent(terugbellen, contact, assetBase).html);
+save("bevestiging-offerte.html", bevestigingMailContent(offerte, contact, { assetBase }).html);
+save("bevestiging-terugbellen.html", bevestigingMailContent(terugbellen, contact, { assetBase }).html);
+save(
+  "bevestiging-offerte-en.html",
+  bevestigingMailContent(offerte, contact, { lang: "en", serviceLabel: "Cleaning", assetBase }).html,
+);
 
-console.log("Wrote 4 e-mails to emails/");
+console.log("Wrote 5 e-mails to emails/");

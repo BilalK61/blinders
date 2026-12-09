@@ -60,7 +60,7 @@ export default async function ServicesPage() {
                           >
                             {d.titel}
                           </Link>
-                          <p className="truncate text-a-muted">{servicePath(d.id)}</p>
+                          <p className="truncate text-a-muted">{servicePath("nl", { slugs: { nl: d.id, en: d.slug_en || d.id } })}</p>
                         </div>
                       </div>
                     </td>

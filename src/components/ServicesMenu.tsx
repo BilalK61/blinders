@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { servicePath, type Service } from "@/lib/site";
 import { ArrowLink } from "./ArrowLink";
 import { Icon } from "./Icon";
 import { navLink } from "./navStyles";
@@ -15,7 +14,18 @@ import { navLink } from "./navStyles";
  * photo on the right. Hover or focus chooses a service. Escape, "Sluiten", a
  * click outside or tabbing away closes it.
  */
-export function ServicesMenu({ services }: { services: Service[] }) {
+/** A service as the menus need it (built in Header). */
+export type MenuService = { id: string; href: string; title: string; text: string; points: string[]; photo: string };
+
+type Props = {
+  services: MenuService[];
+  /** "Diensten" and its link to the services section. */
+  label: string;
+  href: string;
+  texts: { open: string; close: string; closeButton: string; all: string; readMore: string };
+};
+
+export function ServicesMenu({ services, label, href, texts }: Props) {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState(services[0]?.id);
   const rootRef = useRef<HTMLLIElement>(null);
@@ -69,18 +79,18 @@ export function ServicesMenu({ services }: { services: Service[] }) {
       }}
     >
       <Link
-        href="/#diensten"
+        href={href}
         onClick={() => close()}
         className={`${navLink} ${open ? "text-gold-text after:scale-x-100" : ""}`}
       >
-        Diensten
+        {label}
       </Link>
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls="diensten-menu"
-        aria-label={open ? "Dienstenmenu sluiten" : "Dienstenmenu openen"}
+        aria-label={open ? texts.close : texts.open}
         onClick={() => {
           // Hovering already opened it: the click that follows shouldn't close it.
           if (Date.now() - hoverOpenedAt.current < 600) setOpen(true);
@@ -120,7 +130,7 @@ export function ServicesMenu({ services }: { services: Service[] }) {
                     className={`transition duration-300 ease-out ${open ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"}`}
                   >
                     <Link
-                      href={servicePath(s.id)}
+                      href={s.href}
                       onClick={() => close()}
                       onMouseEnter={() => setActiveId(s.id)}
                       onFocus={() => setActiveId(s.id)}
@@ -138,8 +148,8 @@ export function ServicesMenu({ services }: { services: Service[] }) {
                 );
               })}
             </ul>
-            <ArrowLink href="/#diensten" className="mt-6 pl-4 text-[15px]">
-              Alle diensten
+            <ArrowLink href={href} className="mt-6 pl-4 text-[15px]">
+              {texts.all}
             </ArrowLink>
           </div>
 
@@ -150,7 +160,7 @@ export function ServicesMenu({ services }: { services: Service[] }) {
               onClick={() => close(true)}
               className="absolute right-6 top-5 inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-on-dark-muted transition-colors hover:text-white"
             >
-              Sluiten
+              {texts.closeButton}
               <Icon name="close" className="size-4" />
             </button>
             {active && (
@@ -168,8 +178,8 @@ export function ServicesMenu({ services }: { services: Service[] }) {
                     ))}
                   </ul>
                 )}
-                <ArrowLink href={servicePath(active.id)} tone="dark" className="mt-auto pt-6">
-                  Lees meer
+                <ArrowLink href={active.href} tone="dark" className="mt-auto pt-6">
+                  {texts.readMore}
                 </ArrowLink>
               </div>
             )}
@@ -180,7 +190,7 @@ export function ServicesMenu({ services }: { services: Service[] }) {
             {services.map((s) => (
               <Image
                 key={s.id}
-                src={s.photo.src}
+                src={s.photo}
                 alt=""
                 fill
                 sizes="45vw"

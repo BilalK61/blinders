@@ -20,7 +20,25 @@ type Aanvraag = {
   dienst: string;
   bericht: string | null;
   afgehandeld: boolean;
+  // Added in 20261209000000_offerte_v2_whatsapp.sql (missing until it has run).
+  werkadres?: string | null;
+  oppervlakte?: number | null;
+  gewenste_datum?: string | null;
+  frequentie?: string | null;
+  opmerkingen?: string | null;
+  fotos?: string[];
+  taal?: "nl" | "en";
 };
+
+/** Temporary links to the photos in the private bucket, by storage path. */
+type PhotoUrls = Map<string, string>;
+
+const dayFormat = new Intl.DateTimeFormat("nl-NL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 const dateFormat = new Intl.DateTimeFormat("nl-NL", {
   day: "numeric",
@@ -51,6 +69,17 @@ export default async function RequestsPage({ searchParams }: PageProps<"/admin">
   const handled = rows.filter((r) => r.afgehandeld);
   const thisWeek = countLastDays(rows, 7);
   const shown = showHandled ? handled : open;
+
+  // Signed links for the photos on this tab, valid for an hour.
+  const paths = shown.flatMap((r) => r.fotos ?? []);
+  const photoUrls: PhotoUrls = new Map();
+  if (paths.length) {
+    const { data: signed, error: signError } = await supabase.storage
+      .from("aanvraag-fotos")
+      .createSignedUrls(paths, 60 * 60);
+    if (signError) console.error("RequestsPage: signed photo URLs", signError.message);
+    signed?.forEach((s) => s.path && s.signedUrl && photoUrls.set(s.path, s.signedUrl));
+  }
 
   return (
     <>
@@ -88,7 +117,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/admin">
               </thead>
               <tbody>
                 {shown.map((r) => (
-                  <Row key={r.id} r={r} />
+                  <Row key={r.id} r={r} photoUrls={photoUrls} />
                 ))}
               </tbody>
             </table>
@@ -155,7 +184,19 @@ function Tab({ href, active, label, count }: { href: string; active: boolean; la
   );
 }
 
-function Row({ r }: { r: Aanvraag }) {
+function Row({ r, photoUrls }: { r: Aanvraag; photoUrls: PhotoUrls }) {
+  const details = (
+    [
+      ["Werkadres", r.werkadres],
+      ["Oppervlakte", r.oppervlakte ? `${r.oppervlakte} m²` : null],
+      ["Startdatum", r.gewenste_datum ? dayFormat.format(new Date(`${r.gewenste_datum}T00:00:00Z`)) : null],
+      ["Hoe vaak", r.frequentie],
+      ["Bericht", r.bericht],
+      ["Opmerkingen", r.opmerkingen],
+    ] as [string, string | null | undefined][]
+  ).filter((d): d is [string, string] => Boolean(d[1]));
+  const photos = r.fotos ?? [];
+
   return (
     <tr className={tr}>
       <td className={td}>
@@ -163,12 +204,44 @@ function Row({ r }: { r: Aanvraag }) {
         <p className="text-a-muted">
           {r.naam} · {r.soort === "offerte" ? "Offerte" : "Terugbellen"}
         </p>
-        {r.bericht && (
+        {(details.length > 0 || photos.length > 0) && (
           <details className="mt-1.5 max-w-md">
             <summary className="cursor-pointer text-[13px] font-semibold text-a-accent hover:text-a-accent-hover">
-              Bericht lezen
+              Details bekijken{photos.length ? ` · ${photos.length} foto${photos.length === 1 ? "" : "'s"}` : ""}
             </summary>
-            <p className="mt-1.5 whitespace-pre-line leading-6 text-a-ink">{r.bericht}</p>
+            <dl className="mt-2 grid gap-2">
+              {details.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-[12px] font-semibold tracking-wide text-a-muted uppercase">{label}</dt>
+                  <dd className="whitespace-pre-line leading-6 text-a-ink">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {photos.length > 0 && (
+              <ul className="mt-3 flex flex-wrap gap-2" aria-label="Foto's">
+                {photos.map((path, i) => {
+                  const url = photoUrls.get(path);
+                  return (
+                    <li key={path}>
+                      {url ? (
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block size-20 overflow-hidden rounded-a border border-a-border"
+                        >
+                          {/* Signed URL that expires: not for next/image. */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={url} alt={`Foto ${i + 1} bij de aanvraag van ${r.bedrijf}`} className="size-full object-cover" />
+                        </a>
+                      ) : (
+                        <span className="text-[13px] text-a-muted">Foto {i + 1} niet beschikbaar</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </details>
         )}
       </td>

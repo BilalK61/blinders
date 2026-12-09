@@ -4,15 +4,21 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { stagger } from "@/lib/motion";
 import { ArrowLink } from "@/components/ArrowLink";
-import { servicePath, type Service } from "@/lib/site";
+import { fill } from "@/lib/fill";
+import type { Photo } from "@/lib/site";
 import { Icon } from "./Icon";
+
+/** A service as the list needs it (built on the homepage). */
+export type ListService = { id: string; href: string; title: string; text: string; photo: Photo };
+
+type Texts = { moreAbout: string; askForQuote: string };
 
 /**
  * Numbered list of services. Choosing one shows its photo and details: in a
  * sticky panel next to the list on desktop, inline under the row on smaller
  * screens.
  */
-export function ServiceList({ services }: { services: Service[] }) {
+export function ServiceList({ services, texts }: { services: ListService[]; texts: Texts }) {
   const [active, setActive] = useState(services[0]?.id);
 
   // A link to /#<id> opens that service.
@@ -88,7 +94,7 @@ export function ServiceList({ services }: { services: Service[] }) {
                       className="object-cover"
                     />
                   </div>
-                  <Detail service={s} />
+                  <Detail service={s} texts={texts} />
                 </div>
               )}
             </li>
@@ -116,7 +122,7 @@ export function ServiceList({ services }: { services: Service[] }) {
           {/* key: the text slides in again when another service is chosen */}
           <div key={current.id} className="enter">
             <h3 className="mt-6 font-display text-2xl font-bold tracking-tight text-ink">{current.title}</h3>
-            <Detail service={current} />
+            <Detail service={current} texts={texts} />
           </div>
         </div>
       </aside>
@@ -124,14 +130,14 @@ export function ServiceList({ services }: { services: Service[] }) {
   );
 }
 
-function Detail({ service: s }: { service: Service }) {
+function Detail({ service: s, texts }: { service: ListService; texts: Texts }) {
   return (
     <>
       <p className="mt-4 max-w-xl leading-7 text-ink">{s.text}</p>
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <ArrowLink href={servicePath(s.id)}>Meer over {s.title.toLowerCase()}</ArrowLink>
+        <ArrowLink href={s.href}>{fill(texts.moreAbout, { title: s.title.toLowerCase() })}</ArrowLink>
         <a href="#contact" className="text-[15px] font-semibold text-navy underline underline-offset-4 hover:text-gold-text">
-          Vraag een offerte aan
+          {texts.askForQuote}
         </a>
       </div>
     </>

@@ -8,6 +8,14 @@ import { alertError, alertSuccess, button, card, cardTitle, input, label } from 
 const fields: { name: string; key: keyof Contact; label: string; hint?: string; type?: string; max: number }[] = [
   { name: "telefoon", key: "phone", label: "Telefoon", type: "tel", max: 40 },
   { name: "email", key: "email", label: "E-mail", type: "email", max: 320 },
+  {
+    name: "whatsapp",
+    key: "whatsapp",
+    label: "WhatsApp",
+    hint: "Leeg laten = geen WhatsApp-knop",
+    type: "tel",
+    max: 40,
+  },
   { name: "bereikbaar", key: "hours", label: "Bereikbaar", hint: "Bijvoorbeeld: Ma–Vr 08.00–17.00 uur", max: 200 },
   { name: "werkgebied", key: "region", label: "Werkgebied", hint: "Bijvoorbeeld: Eindhoven en omgeving", max: 200 },
   { name: "adres", key: "address", label: "Adres", hint: "Bijvoorbeeld: Straat 1, 1234 AB Eindhoven", max: 300 },

@@ -1,3 +1,5 @@
+import { getDictionary } from "@/lib/dictionaries";
+import { homePath, type Locale } from "@/lib/i18n";
 import { company, heroPhoto, servicePath, siteUrl, type Contact, type Service } from "@/lib/site";
 
 /** "Straat 1, 1234 AB Plaats" → street, postal code and city; otherwise the whole line as street. */
@@ -12,16 +14,18 @@ function postalAddress(address: string) {
  * Structured data for search engines: Blinders as a local business with its
  * contact details and services, all from the admin panel.
  */
-export function BusinessJsonLd({ contact, services }: { contact: Contact; services: Service[] }) {
+export function BusinessJsonLd({ lang, contact, services }: { lang: Locale; contact: Contact; services: Service[] }) {
+  const t = getDictionary(lang);
   const data = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "@id": `${siteUrl}/#bedrijf`,
     name: company.name,
-    url: siteUrl,
+    url: `${siteUrl}${homePath(lang) === "/" ? "" : homePath(lang)}`,
+    inLanguage: lang,
     logo: `${siteUrl}/icon.png`,
     image: `${siteUrl}${heroPhoto.src}`,
-    description: "Schoonmaakbedrijf voor bedrijven en organisaties.",
+    description: t.meta.jsonLdDescription,
     ...(contact.phone && { telephone: contact.phone.replace(/\s/g, "") }),
     ...(contact.email && { email: contact.email }),
     ...(contact.address && { address: { "@type": "PostalAddress", ...postalAddress(contact.address) } }),
@@ -29,10 +33,10 @@ export function BusinessJsonLd({ contact, services }: { contact: Contact; servic
     ...(contact.kvk && { identifier: { "@type": "PropertyValue", propertyID: "KvK", value: contact.kvk } }),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "Diensten",
+      name: t.nav.services,
       itemListElement: services.map((s) => ({
         "@type": "Offer",
-        itemOffered: { "@type": "Service", name: s.title, description: s.text, url: `${siteUrl}${servicePath(s.id)}` },
+        itemOffered: { "@type": "Service", name: s.title, description: s.text, url: `${siteUrl}${servicePath(lang, s)}` },
       })),
     },
   };

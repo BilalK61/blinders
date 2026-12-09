@@ -27,6 +27,7 @@ export function ServiceForm({ service }: { service?: DienstRow }) {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploading, startUpload] = useTransition();
   const [deleting, startDelete] = useTransition();
+  const [tab, setTab] = useState<"nl" | "en">("nl");
 
   function upload(file: File) {
     setUploadError(null);
@@ -54,85 +55,38 @@ export function ServiceForm({ service }: { service?: DienstRow }) {
 
       <section
         style={{ "--i": 1 } as React.CSSProperties}
-        className={`a-rise ${card} space-y-5 p-5 sm:p-6`}
+        className={`a-rise ${card} p-5 sm:p-6`}
         aria-labelledby="inhoud-title"
       >
-        <h2 id="inhoud-title" className={cardTitle}>
-          Inhoud
-        </h2>
-        <div>
-          <label htmlFor="titel" className={label}>
-            Titel
-          </label>
-          <input id="titel" name="titel" required maxLength={100} defaultValue={service?.titel} className={input} />
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-a-border">
+          <h2 id="inhoud-title" className={`${cardTitle} pb-3`}>
+            Inhoud
+          </h2>
+          {/* Both panels stay in the form, so both languages are saved together. */}
+          <div role="tablist" aria-label="Taal" className="flex gap-6">
+            {(["nl", "en"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                role="tab"
+                id={`tab-${l}`}
+                aria-selected={tab === l}
+                aria-controls={`panel-${l}`}
+                onClick={() => setTab(l)}
+                className={`-mb-px border-b-[3px] pb-3 text-sm font-semibold transition-colors ${
+                  tab === l ? "border-a-accent text-a-ink" : "border-transparent text-a-muted hover:text-a-ink"
+                }`}
+              >
+                {l === "nl" ? "Nederlands" : "English"}
+              </button>
+            ))}
+          </div>
         </div>
-        <div>
-          <label htmlFor="tekst" className={label}>
-            Tekst
-          </label>
-          <textarea
-            id="tekst"
-            name="tekst"
-            required
-            maxLength={2000}
-            rows={5}
-            defaultValue={service?.tekst}
-            className={`${input} h-auto py-2.5`}
-          />
-        </div>
-        <div>
-          <label htmlFor="onderdelen" className={label}>
-            Onderdelen <span className="font-normal text-a-muted">(optioneel, één per regel)</span>
-          </label>
-          <textarea
-            id="onderdelen"
-            name="onderdelen"
-            rows={4}
-            maxLength={2000}
-            defaultValue={service?.onderdelen?.join("\n")}
-            placeholder={"Kantoren\nBedrijfspanden"}
-            aria-describedby="onderdelen-hint"
-            className={`${input} h-auto py-2.5`}
-          />
-          <p id="onderdelen-hint" className={hint}>
-            Staan als lijst onder &ldquo;Wat we doen&rdquo; op de pagina van deze dienst.
-          </p>
-        </div>
-        <div>
-          <label htmlFor="beschrijving" className={label}>
-            Uitgebreide beschrijving <span className="font-normal text-a-muted">(optioneel)</span>
-          </label>
-          <textarea
-            id="beschrijving"
-            name="beschrijving"
-            rows={6}
-            maxLength={5000}
-            defaultValue={service?.beschrijving ?? ""}
-            aria-describedby="beschrijving-hint"
-            className={`${input} h-auto py-2.5`}
-          />
-          <p id="beschrijving-hint" className={hint}>
-            Alleen op de pagina van deze dienst. Laat een lege regel tussen alinea&rsquo;s.
-          </p>
-        </div>
-        <div>
-          <label htmlFor="foto_alt" className={label}>
-            Beschrijving van de foto
-          </label>
-          <input
-            id="foto_alt"
-            name="foto_alt"
-            maxLength={300}
-            defaultValue={service?.foto_alt}
-            placeholder="Bijvoorbeeld: Medewerker reinigt een winkelruit"
-            aria-describedby="foto_alt-hint"
-            className={input}
-          />
-          <p id="foto_alt-hint" className={hint}>
-            Voor bezoekers die de foto niet kunnen zien, en voor Google.
-          </p>
-        </div>
-        <label className="flex min-h-11 items-center gap-3 text-[15px] text-a-ink">
+
+        <LangFields lang="nl" hidden={tab !== "nl"} service={service} />
+        <LangFields lang="en" hidden={tab !== "en"} service={service} />
+
+        <label className="mt-5 flex min-h-11 items-center gap-3 border-t border-a-border pt-5 text-[15px] text-a-ink">
           <input
             type="checkbox"
             name="zichtbaar"
@@ -218,5 +172,163 @@ export function ServiceForm({ service }: { service?: DienstRow }) {
         )}
       </div>
     </form>
+  );
+}
+
+/** The texts of a service in one language; English fields end in _en. */
+function LangFields({ lang, hidden, service }: { lang: "nl" | "en"; hidden: boolean; service?: DienstRow }) {
+  const en = lang === "en";
+  const n = (name: string) => (en ? `${name}_en` : name);
+  const id = (name: string) => `${name}-${lang}`;
+  const value = (name: keyof DienstRow) => {
+    const v = service?.[(en ? `${name}_en` : name) as keyof DienstRow];
+    return Array.isArray(v) ? v.join("\n") : typeof v === "string" ? v : "";
+  };
+  const optional = <span className="font-normal text-a-muted">(optioneel)</span>;
+  const fallback = en ? <span className="font-normal text-a-muted">(leeg = Nederlandse tekst)</span> : null;
+
+  return (
+    <div id={`panel-${lang}`} role="tabpanel" aria-labelledby={`tab-${lang}`} hidden={hidden} className="mt-5 space-y-5">
+      {en && (
+        <p className={hint}>
+          Vul de Engelse teksten in voor de Engelse website (/en). Laat u een veld leeg, dan staat daar de
+          Nederlandse tekst.
+        </p>
+      )}
+      <div>
+        <label htmlFor={id("titel")} className={label}>
+          Titel {fallback}
+        </label>
+        <input id={id("titel")} name={n("titel")} required={!en} maxLength={100} defaultValue={value("titel")} className={input} />
+      </div>
+      {en && (
+        <div>
+          <label htmlFor="slug_en" className={label}>
+            Adres <span className="font-normal text-a-muted">(leeg = gemaakt van de Engelse titel)</span>
+          </label>
+          <div className="mt-1.5 flex items-center gap-2 text-sm text-a-muted">
+            <span className="shrink-0">/en/services/</span>
+            <input
+              id="slug_en"
+              name="slug_en"
+              maxLength={60}
+              pattern="[a-z0-9-]+"
+              defaultValue={service?.slug_en ?? ""}
+              aria-describedby="slug_en-hint"
+              className={`${input} mt-0`}
+            />
+          </div>
+          <p id="slug_en-hint" className={hint}>
+            Kleine letters, cijfers en streepjes. Pas dit liever niet meer aan als de pagina online staat.
+          </p>
+        </div>
+      )}
+      <div>
+        <label htmlFor={id("tekst")} className={label}>
+          Korte tekst {fallback}
+        </label>
+        <textarea
+          id={id("tekst")}
+          name={n("tekst")}
+          required={!en}
+          maxLength={2000}
+          rows={3}
+          defaultValue={value("tekst")}
+          className={`${input} h-auto py-2.5`}
+        />
+      </div>
+      <div className="grid gap-5 md:grid-cols-2">
+        <div>
+          <label htmlFor={id("onderdelen")} className={label}>
+            Werkzaamheden {optional}
+          </label>
+          <textarea
+            id={id("onderdelen")}
+            name={n("onderdelen")}
+            rows={5}
+            defaultValue={value("onderdelen")}
+            placeholder={en ? "Offices\nWashrooms" : "Kantoren\nSanitair"}
+            aria-describedby={id("onderdelen-hint")}
+            className={`${input} h-auto py-2.5`}
+          />
+          <p id={id("onderdelen-hint")} className={hint}>
+            Eén per regel, hoogstens 12.
+          </p>
+        </div>
+        <div>
+          <label htmlFor={id("voordelen")} className={label}>
+            Voordelen {optional}
+          </label>
+          <textarea
+            id={id("voordelen")}
+            name={n("voordelen")}
+            rows={5}
+            defaultValue={value("voordelen")}
+            aria-describedby={id("voordelen-hint")}
+            className={`${input} h-auto py-2.5`}
+          />
+          <p id={id("voordelen-hint")} className={hint}>
+            Eén per regel, hoogstens 8.
+          </p>
+        </div>
+      </div>
+      <div>
+        <label htmlFor={id("beschrijving")} className={label}>
+          Uitgebreide beschrijving {optional}
+        </label>
+        <textarea
+          id={id("beschrijving")}
+          name={n("beschrijving")}
+          rows={6}
+          maxLength={5000}
+          defaultValue={value("beschrijving")}
+          aria-describedby={id("beschrijving-hint")}
+          className={`${input} h-auto py-2.5`}
+        />
+        <p id={id("beschrijving-hint")} className={hint}>
+          Staat onder de werkzaamheden. Laat een lege regel tussen alinea&rsquo;s.
+        </p>
+      </div>
+      <div>
+        <label htmlFor={id("foto_alt")} className={label}>
+          Beschrijving van de foto
+        </label>
+        <input
+          id={id("foto_alt")}
+          name={n("foto_alt")}
+          maxLength={300}
+          defaultValue={value("foto_alt")}
+          placeholder={en ? "For example: Worker cleaning a shop window" : "Bijvoorbeeld: Medewerker reinigt een winkelruit"}
+          aria-describedby={id("foto_alt-hint")}
+          className={input}
+        />
+        <p id={id("foto_alt-hint")} className={hint}>
+          Voor bezoekers die de foto niet kunnen zien, en voor Google.
+        </p>
+      </div>
+      <fieldset className="space-y-5 rounded-a border border-a-border p-4">
+        <legend className="px-1 text-sm font-semibold text-a-ink">Google {optional}</legend>
+        <div>
+          <label htmlFor={id("seo_titel")} className={label}>
+            Titel in Google
+          </label>
+          <input id={id("seo_titel")} name={n("seo_titel")} maxLength={70} defaultValue={value("seo_titel")} className={input} />
+        </div>
+        <div>
+          <label htmlFor={id("seo_omschrijving")} className={label}>
+            Omschrijving in Google
+          </label>
+          <textarea
+            id={id("seo_omschrijving")}
+            name={n("seo_omschrijving")}
+            maxLength={160}
+            rows={2}
+            defaultValue={value("seo_omschrijving")}
+            className={`${input} h-auto py-2.5`}
+          />
+        </div>
+        <p className={hint}>Leeg laten mag: dan maken we ze van de titel en de korte tekst.</p>
+      </fieldset>
+    </div>
   );
 }

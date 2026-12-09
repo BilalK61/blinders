@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import type { Sector } from "@/lib/site";
+export type Sector = { title: string; photo: { src: string; alt: string } };
 
-type Props = { sectors: Sector[] };
+type Props = { sectors: Sector[]; texts: { label: string; previous: string; next: string } };
 
 /** Horizontal row of sector photo cards with arrow buttons and a progress line. */
-export function SectorSlider({ sectors }: Props) {
+export function SectorSlider({ sectors, texts }: Props) {
   const scroller = useRef<HTMLUListElement>(null);
   const [state, setState] = useState({ start: 0, end: 1 });
 
@@ -47,7 +47,7 @@ export function SectorSlider({ sectors }: Props) {
       <ul
         ref={scroller}
         tabIndex={0}
-        aria-label="Sectoren"
+        aria-label={texts.label}
         className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 [&::-webkit-scrollbar]:hidden"
       >
         {sectors.map((s, i) => (
@@ -83,10 +83,10 @@ export function SectorSlider({ sectors }: Props) {
           />
         </div>
         <div className="flex gap-3">
-          <button type="button" onClick={() => move(-1)} disabled={atStart} aria-label="Vorige sector" className={button}>
+          <button type="button" onClick={() => move(-1)} disabled={atStart} aria-label={texts.previous} className={button}>
             <Icon name="arrow" className="size-5 rotate-180" />
           </button>
-          <button type="button" onClick={() => move(1)} disabled={atEnd} aria-label="Volgende sector" className={button}>
+          <button type="button" onClick={() => move(1)} disabled={atEnd} aria-label={texts.next} className={button}>
             <Icon name="arrow" className="size-5" />
           </button>
         </div>

@@ -1,3 +1,5 @@
+import { localePath, type Locale } from "./i18n";
+
 /**
  * Fixed facts and the defaults for the editable content. Contact details and
  * services are edited in the admin panel (/admin) and stored in Supabase; the
@@ -22,6 +24,8 @@ export type Contact = {
   region: string | null;
   kvk: string | null;
   hours: string | null;
+  /** WhatsApp Business number; null hides the WhatsApp button. */
+  whatsapp: string | null;
 };
 
 export const defaultContact: Contact = {
@@ -31,6 +35,7 @@ export const defaultContact: Contact = {
   region: "Eindhoven",
   kvk: "6161",
   hours: "Vanaf 09.00 uur",
+  whatsapp: null,
 };
 
 export type Photo = { src: string; alt: string };
@@ -46,128 +51,85 @@ export const heroPhoto: Photo = {
   alt: "Glazenwassers op een hoogwerker reinigen een glazen gevel",
 };
 
-/** A service; `id` is also its URL: /diensten/<id>. */
+/** A service (main category) in one language. */
 export type Service = {
+  /** Dutch URL slug; also the key in the database. */
   id: string;
+  /** URL slug per language: /diensten/<nl>, /en/services/<en>. */
+  slugs: Record<Locale, string>;
   title: string;
+  /** Dutch title: the value stored with a request from the forms. */
+  formValue: string;
   text: string;
-  /** Sub-items shown as a list on the service page. */
+  /** "Werkzaamheden": list on the service page. */
   points: string[];
+  /** "Voordelen": list on the service page. */
+  benefits: string[];
   /** Longer text for the service page; paragraphs separated by a blank line. */
   description: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
   photo: Photo;
 };
 
-export const defaultServices: Service[] = [
-  {
-    id: "algemene-schoonmaak",
-    title: "Algemene schoonmaak",
-    text: "Schoonmaak van kantoren, bedrijfspanden en gemeenschappelijke ruimtes.",
-    points: ["Kantoren", "Bedrijfspanden", "Gemeenschappelijke ruimtes"],
-    description: null,
-    // Unsplash, Towfiqu barbhuiya: https://unsplash.com/photos/-9gPKrsbGmc
-    photo: { src: "/photos/algemeen.jpg", alt: "Handen in handschoenen reinigen een bureau met spray en doek" },
-  },
-  {
-    id: "glasbewassing",
-    title: "Glasbewassing",
-    text: "Professionele reiniging van binnen- en buitenramen en gevelglas, ook met osmosesysteem.",
-    points: ["Binnen en buiten", "Gevelglas", "Osmosesysteem"],
-    description: null,
-    // Unsplash, Josh Marty: https://unsplash.com/photos/mg29fmIYng0
-    photo: { src: "/photos/glas.jpg", alt: "Glazenwasser reinigt een winkelruit met een wisser" },
-  },
-  {
-    id: "bouw-en-opleveringsschoonmaak",
-    title: "Bouw- en opleveringsschoonmaak",
-    text: "Nieuwbouw, renovatieprojecten en bouwplaatsen schoon en klaar voor oplevering.",
-    points: ["Nieuwbouw", "Renovatie", "Bouwplaatsen"],
-    description: null,
-    // Unsplash, Stefan Lehner: https://unsplash.com/photos/biRt6RXejuk
-    photo: { src: "/photos/bouw.jpg", alt: "Ruimte tijdens een renovatie met bouwpuin en stempels" },
-  },
-  {
-    id: "gevel-en-hogedrukreiniging",
-    title: "Gevel- en hogedrukreiniging",
-    text: "Reiniging van gevels, bedrijfsterreinen en bestrating.",
-    points: ["Gevels", "Bedrijfsterreinen", "Vloeren en bestrating"],
-    description: null,
-    // Unsplash, The Graphic Space: https://unsplash.com/photos/PkkT4fOlh94
-    photo: { src: "/photos/gevel.jpg", alt: "Medewerker reinigt bestrating met een hogedruk-oppervlaktereiniger" },
-  },
-  {
-    id: "specialistische-reiniging",
-    title: "Specialistische reiniging",
-    text: "Vloeronderhoud, industriële reiniging en dieptereiniging van hygiëneruimtes.",
-    points: ["Vloeronderhoud", "Industriële reiniging", "Hygiëneruimtes"],
-    description: null,
-    // Unsplash, Markus Kammermann: https://unsplash.com/photos/p5NKub2JdgM
-    photo: { src: "/photos/specialistisch.jpg", alt: "Harde borstel op een betonvloer" },
-  },
-];
+/**
+ * Old service URLs (before the four categories of 8 Dec 2026) and the
+ * category they now belong to; their pages redirect there.
+ */
+export const legacyServiceSlugs: Record<string, string> = {
+  "algemene-schoonmaak": "schoonmaak",
+  glasbewassing: "schoonmaak",
+  "bouw-en-opleveringsschoonmaak": "specialistische-reiniging",
+  "gevel-en-hogedrukreiniging": "hogedrukreiniging",
+};
 
-/** Choices in the forms besides the services. */
+/** Form choices besides the services (Dutch values, as stored). */
 export const otherServiceOptions = ["Anders", "Iets anders"];
 
-/** Main menu. "Diensten" gets a dropdown with the services. */
-export const nav = [
-  { href: "/", label: "Home" },
-  { href: "/#over-ons", label: "Over ons" },
-  { href: "/#diensten", label: "Diensten" },
-  { href: "/#werkwijze", label: "Werkwijze" },
-  { href: "/#contact", label: "Contact" },
-];
+/**
+ * "How often?" in the quote form: the stored Dutch values. The labels are in
+ * the dictionaries (form.frequencies), in the same order.
+ */
+export const frequencyOptions = [
+  "Eenmalig",
+  "Dagelijks",
+  "Meerdere keren per week",
+  "Wekelijks",
+  "Om de week",
+  "Maandelijks",
+  "In overleg",
+] as const;
+
+/** Most photos a visitor can send with a quote request. */
+export const maxQuotePhotos = 6;
 
 /**
- * Who Blinders works for, shown as photo cards on the homepage. The photos
- * are the service photos for now; replace them when there are real ones.
+ * Photos of the sector cards on the homepage, in the order of the sector
+ * texts in the dictionaries. For now these are the service photos.
  */
-export type Sector = { title: string; photo: Photo };
-
-export const sectors: Sector[] = [
-  {
-    title: "Kantoren",
-    photo: { src: "/photos/algemeen.jpg", alt: "Handen in handschoenen reinigen een bureau" },
-  },
-  {
-    title: "Bouw en renovatie",
-    photo: { src: "/photos/bouw.jpg", alt: "Ruimte tijdens een renovatie met bouwpuin en stempels" },
-  },
-  {
-    title: "Winkels en horeca",
-    photo: { src: "/photos/glas.jpg", alt: "Glazenwasser reinigt een winkelruit met een wisser" },
-  },
-  {
-    title: "VvE's en vastgoed",
-    photo: { src: "/photos/hero.jpg", alt: "Glazenwassers op een hoogwerker reinigen een glazen gevel" },
-  },
-  {
-    title: "Industrie en opslag",
-    photo: { src: "/photos/specialistisch.jpg", alt: "Harde borstel op een betonvloer" },
-  },
-  {
-    title: "Bedrijfsterreinen",
-    photo: { src: "/photos/gevel.jpg", alt: "Medewerker reinigt bestrating met een hogedrukreiniger" },
-  },
+export const sectorPhotos = [
+  "/photos/algemeen.jpg",
+  "/photos/bouw.jpg",
+  "/photos/glas.jpg",
+  "/photos/hero.jpg",
+  "/photos/specialistisch.jpg",
+  "/photos/gevel.jpg",
 ];
 
-export const steps = [
-  {
-    title: "Offerte aanvragen",
-    text: "Vul het formulier in of bel ons. Vertel wat er schoongemaakt moet worden en hoe vaak.",
-  },
-  {
-    title: "Offerte op maat",
-    text: "We bespreken wat er moet gebeuren en sturen u een offerte voor uw situatie.",
-  },
-  {
-    title: "Uitvoering",
-    text: "Na uw akkoord plannen we het werk in en gaan we op het afgesproken moment aan de slag.",
-  },
-];
-
-/** URL of a service page, e.g. /diensten/glasbewassing. */
-export const servicePath = (id: string) => `/diensten/${id}`;
+/** Public URL of a service page, e.g. /diensten/schoonmaak or /en/services/cleaning. */
+export const servicePath = (lang: Locale, service: Pick<Service, "slugs">) =>
+  localePath(lang, `/diensten/${service.slugs[lang]}`);
 
 /** "+31 6 1234" → "tel:+316 1234" without spaces. */
 export const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
+
+/**
+ * WhatsApp chat link (wa.me wants the international number in digits only).
+ * Dutch numbers written as 06… or 0031… become 316….
+ */
+export function whatsappHref(number: string, text?: string) {
+  let digits = number.replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  else if (digits.startsWith("0")) digits = `31${digits.slice(1)}`;
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}

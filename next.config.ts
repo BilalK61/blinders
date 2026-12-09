@@ -8,6 +8,13 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  experimental: {
+    serverActions: {
+      // Photos in the quote form. The browser shrinks them to a few hundred KB
+      // each first; Vercel itself caps a request at 4.5 MB.
+      bodySizeLimit: "4mb",
+    },
+  },
   partialPrefetching: true,
   images: {
     qualities: [75],

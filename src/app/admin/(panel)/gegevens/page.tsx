@@ -11,7 +11,7 @@ export default async function ContactPage() {
   const { supabase } = await requireAdmin();
   const { data } = await supabase
     .from("instellingen")
-    .select("telefoon, email, adres, werkgebied, kvk, bereikbaar")
+    .select("*")
     .eq("id", 1)
     .maybeSingle();
 

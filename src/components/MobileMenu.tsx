@@ -2,11 +2,32 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { nav, servicePath, type Service } from "@/lib/site";
+import type { Locale } from "@/lib/i18n";
+import type { NavItem } from "@/lib/nav";
 import { MenuLink } from "./HomeLink";
 import { Icon } from "./Icon";
+import { LanguageSwitch } from "./LanguageSwitch";
+import type { MenuService } from "./ServicesMenu";
 
-export function MobileMenu({ services }: { services: Service[] }) {
+type Props = {
+  lang: Locale;
+  home: string;
+  items: NavItem[];
+  services: MenuService[];
+  slugs: Record<Locale, string>[];
+  texts: {
+    menu: string;
+    open: string;
+    close: string;
+    all: string;
+    quote: string;
+    quoteHref: string;
+    otherLanguage: string;
+    otherLanguageLabel: string;
+  };
+};
+
+export function MobileMenu({ lang, home, items, services, slugs, texts }: Props) {
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -35,7 +56,7 @@ export function MobileMenu({ services }: { services: Service[] }) {
       >
         {/* key: the icon fades in again each time it switches */}
         <Icon key={open ? "close" : "menu"} name={open ? "close" : "menu"} className="enter-fade size-6" />
-        <span className="sr-only">{open ? "Menu sluiten" : "Menu openen"}</span>
+        <span className="sr-only">{open ? texts.close : texts.open}</span>
       </button>
 
       <div
@@ -44,11 +65,11 @@ export function MobileMenu({ services }: { services: Service[] }) {
           open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0"
         }`}
       >
-        <nav aria-label="Mobiel menu" className="mx-auto max-w-7xl px-5 py-4 sm:px-8">
+        <nav aria-label={texts.menu} className="mx-auto max-w-7xl px-5 py-4 sm:px-8">
           <ul className="flex flex-col">
-            {nav.map((item) =>
-              item.href === "/#diensten" ? (
-                <li key={item.href} className="border-b border-line">
+            {items.map((item) =>
+              item.key === "services" ? (
+                <li key={item.key} className="border-b border-line">
                   <button
                     type="button"
                     aria-expanded={servicesOpen}
@@ -67,13 +88,13 @@ export function MobileMenu({ services }: { services: Service[] }) {
                   >
                   <div className="overflow-hidden">
                   <ul id="mobile-diensten" inert={!servicesOpen} className="pb-3 pl-4">
-                    {[...services.map((s) => ({ href: servicePath(s.id), label: s.title })), { href: "/#diensten", label: "Alle diensten" }].map(
+                    {[...services.map((s) => ({ href: s.href, label: s.title })), { href: item.href, label: texts.all }].map(
                       (sub) => (
                         <li key={sub.href}>
                           <a
                             href={sub.href}
                             onClick={() => setOpen(false)}
-                            className={`block py-2.5 text-[15px] ${sub.href === "/#diensten" ? "font-semibold text-navy" : "text-muted"}`}
+                            className={`block py-2.5 text-[15px] ${sub.href === item.href ? "font-semibold text-navy" : "text-muted"}`}
                           >
                             {sub.label}
                           </a>
@@ -85,9 +106,10 @@ export function MobileMenu({ services }: { services: Service[] }) {
                   </div>
                 </li>
               ) : (
-              <li key={item.href}>
+              <li key={item.key}>
                 <MenuLink
                   href={item.href}
+                  home={home}
                   onClick={() => setOpen(false)}
                   className="block border-b border-line py-3.5 text-lg font-medium text-ink"
                 >
@@ -98,12 +120,20 @@ export function MobileMenu({ services }: { services: Service[] }) {
             )}
           </ul>
           <Link
-            href="/#contact"
+            href={texts.quoteHref}
             onClick={() => setOpen(false)}
             className="mt-4 block rounded-md bg-gold px-5 py-3 text-center font-semibold text-navy-deep transition-colors hover:bg-gold-light active:scale-[0.98]"
           >
-            Offerte aanvragen
+            {texts.quote}
           </Link>
+          <LanguageSwitch
+            lang={lang}
+            slugs={slugs}
+            label={texts.otherLanguage}
+            title={texts.otherLanguageLabel}
+            onClick={() => setOpen(false)}
+            className="mt-2 block py-3 text-center font-semibold text-navy underline underline-offset-4"
+          />
         </nav>
       </div>
     </div>

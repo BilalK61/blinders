@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { getDictionary } from "@/lib/dictionaries";
+import { isLocale } from "@/lib/i18n";
 
 // Share preview (WhatsApp, LinkedIn, Facebook…) for the homepage and the pages
 // below it that don't set their own; service pages use their own photo.
@@ -8,7 +10,9 @@ export const alt = "Blinders Schoonmaakdiensten B.V. — professionele schoonmaa
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default async function OpengraphImage() {
+export default async function OpengraphImage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  const t = getDictionary(isLocale(lang) ? lang : "nl");
   const [logo, photo] = await Promise.all([
     readFile(join(process.cwd(), "public/brand/wordmark-light.png")),
     readFile(join(process.cwd(), "public/photos/hero.jpg")),
@@ -65,10 +69,10 @@ export default async function OpengraphImage() {
             SCHOONMAAKDIENSTEN B.V.
           </div>
           <div style={{ marginTop: 44, fontSize: 52, fontWeight: 700, lineHeight: 1.15, color: "white", display: "flex" }}>
-            Professionele schoonmaak voor bedrijven
+            {t.meta.ogTitle}
           </div>
           <div style={{ marginTop: 22, fontSize: 26, color: "#b7c3d3", display: "flex" }}>
-            Kantoren · Glas · Bouw en oplevering · Gevels
+            {t.meta.ogServices}
           </div>
         </div>
       </div>
